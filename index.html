@@ -21,14 +21,18 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="BulleFleurie" />
 
-    <!-- Icône SVG florale intégrée (autonome même sans fichiers externes) -->
+    <!-- Icône SVG florale intégrée (autonome sans dossier public) -->
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Crect width='512' height='512' rx='112' fill='%23FAF8F5'/%3E%3Ccircle cx='256' cy='256' r='184' fill='%235F7A6A' fill-opacity='0.1'/%3E%3Cpath d='M256 382V196' stroke='%235F7A6A' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M256 312C214 306 184 274 186 240C220 238 250 268 256 312Z' fill='%235F7A6A'/%3E%3Cpath d='M256 286C296 278 326 246 324 214C290 212 262 242 256 286Z' fill='%235F7A6A' fill-opacity='0.82'/%3E%3Cpath d='M256 126C276 154 276 184 256 206C236 184 236 154 256 126Z' fill='%23C97B63'/%3E%3Cpath d='M214 146C240 162 252 188 242 212C216 204 202 178 214 146Z' fill='%23C97B63' fill-opacity='0.86'/%3E%3Cpath d='M298 146C272 162 260 188 270 212C296 204 310 178 298 146Z' fill='%23C97B63' fill-opacity='0.86'/%3E%3Ccircle cx='256' cy='202' r='16' fill='%23FAF8F5' stroke='%23C97B63' stroke-width='8'/%3E%3C/svg%3E"
     />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.json" id="pwa-manifest-link" />
+    <link rel="apple-touch-icon" id="apple-touch-icon-link" href="" />
+    <link
+      rel="manifest"
+      id="pwa-manifest-link"
+      href="data:application/manifest+json;charset=utf-8,%7B%22id%22%3A%22.%2F%22%2C%22name%22%3A%22Ma%20Bulle%20Fleurie%22%2C%22short_name%22%3A%22BulleFleurie%22%2C%22description%22%3A%22Coach%20IA%20et%20planning%20Instagram%20artisanal%20pour%20Ma%20Bulle%20Fleurie%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF8F5%22%2C%22theme_color%22%3A%22%23FAF8F5%22%2C%22lang%22%3A%22fr%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%2520fill%3D%27none%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%2523FAF8F5%27%2F%253E%253Cpath%2520d%3D%27M256%2520382V196%27%2520stroke%3D%27%25235F7A6A%27%2520stroke-width%3D%2714%27%2520stroke-linecap%3D%27round%27%2F%253E%253Cpath%2520d%3D%27M256%2520126C276%2520154%2520276%2520184%2520256%2520206C236%2520184%2520236%2520154%2520256%2520126Z%27%2520fill%3D%27%2523C97B63%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D"
+    />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3553,13 +3557,110 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
         window.addEventListener('online', updateOfflineBanner);
         window.addEventListener('offline', updateOfflineBanner);
 
-        // Enregistrement Service Worker uniquement si servi en HTTP/HTTPS
-        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/service-worker.js').catch(() => {});
-          });
+        // Génération autonome des icônes PNG (Apple Touch Icon 180px + Manifest 192/512px) sans dossier externe
+        function generateFloralIconPNG(size) {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+
+            ctx.fillStyle = '#FAF8F5';
+            ctx.fillRect(0, 0, size, size);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const s = size / 512;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 184 * s, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(95, 122, 106, 0.1)';
+            ctx.fill();
+            ctx.lineWidth = 6 * s;
+            ctx.strokeStyle = 'rgba(95, 122, 106, 0.24)';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx, 382 * s);
+            ctx.lineTo(cx, 196 * s);
+            ctx.lineWidth = 14 * s;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#5F7A6A';
+            ctx.stroke();
+
+            ctx.fillStyle = '#5F7A6A';
+            ctx.beginPath();
+            ctx.ellipse(222 * s, 276 * s, 36 * s, 18 * s, 0.65, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(95, 122, 106, 0.85)';
+            ctx.beginPath();
+            ctx.ellipse(290 * s, 250 * s, 36 * s, 18 * s, -0.65, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#C97B63';
+            ctx.beginPath();
+            ctx.ellipse(cx, 166 * s, 18 * s, 40 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(201, 123, 99, 0.88)';
+            ctx.beginPath();
+            ctx.ellipse(226 * s, 178 * s, 16 * s, 36 * s, -0.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(286 * s, 178 * s, 16 * s, 36 * s, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx, 202 * s, 16 * s, 0, Math.PI * 2);
+            ctx.fillStyle = '#FAF8F5';
+            ctx.fill();
+            ctx.lineWidth = 8 * s;
+            ctx.strokeStyle = '#C97B63';
+            ctx.stroke();
+
+            return canvas.toDataURL('image/png');
+          } catch {
+            return '';
+          }
         }
 
+        function setupInlinePWAAssets() {
+          const applePng = generateFloralIconPNG(180);
+          const appleLink = document.getElementById('apple-touch-icon-link');
+          if (applePng && appleLink) {
+            appleLink.setAttribute('href', applePng);
+          }
+          const png192 = generateFloralIconPNG(192);
+          const png512 = generateFloralIconPNG(512);
+          const manifestLink = document.getElementById('pwa-manifest-link');
+          if (png192 && png512 && manifestLink) {
+            const manifestObj = {
+              id: './',
+              name: 'Ma Bulle Fleurie',
+              short_name: 'BulleFleurie',
+              description:
+                'Coach IA et planning Instagram artisanal pour Ma Bulle Fleurie : idées de posts en 1 clic, rétroplanning marchés et export calendrier.',
+              start_url: './',
+              scope: './',
+              display: 'standalone',
+              background_color: '#FAF8F5',
+              theme_color: '#FAF8F5',
+              lang: 'fr',
+              icons: [
+                { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+              ],
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], {
+              type: 'application/manifest+json',
+            });
+            manifestLink.setAttribute('href', URL.createObjectURL(blob));
+          }
+        }
+
+        setupInlinePWAAssets();
         updateOfflineBanner();
         updateHeaderPWAButton();
         render();
