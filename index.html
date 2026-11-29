@@ -59,8 +59,29 @@
         --shadow-modal: 0 18px 42px rgba(44, 48, 46, 0.18);
         --radius-card: 16px;
         --radius-btn: 12px;
+        --pad-page: clamp(10px, 3vw, 24px);
+        --pad-card: clamp(12px, 3.2vw, 22px);
+        --tabbar-h: 62px;
         --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
         --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      html.is-zoomed {
+        --pad-page: 10px;
+        --pad-card: 12px;
+      }
+
+      html.is-short-viewport .top-header {
+        position: relative;
+      }
+
+      html.is-zoomed .bubble-user {
+        max-width: 100%;
+      }
+
+      html.is-zoomed .brand-title {
+        white-space: normal;
+        line-height: 1.2;
       }
 
       *, *::before, *::after {
@@ -70,6 +91,8 @@
       html, body {
         margin: 0;
         padding: 0;
+        max-width: 100%;
+        overflow-x: clip;
         background-color: var(--bg-linen);
         color: var(--text-charcoal);
         font-family: var(--font-sans);
@@ -83,15 +106,18 @@
         font-weight: 500;
         letter-spacing: -0.015em;
         text-wrap: balance;
+        overflow-wrap: break-word;
       }
 
       p {
         margin: 0;
+        overflow-wrap: break-word;
       }
 
       button, input, textarea, select {
         font-family: inherit;
         color: inherit;
+        max-width: 100%;
       }
 
       button {
@@ -112,6 +138,8 @@
       /* Layout Shell */
       .app-shell {
         min-height: 100dvh;
+        max-width: 100%;
+        overflow-x: clip;
         display: flex;
         flex-direction: column;
       }
@@ -130,27 +158,31 @@
       .top-header-inner {
         max-width: 1024px;
         margin: 0 auto;
-        height: 52px;
-        padding: 0 16px;
+        min-height: 52px;
+        padding: 4px var(--pad-page);
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: 6px 14px;
       }
 
       .brand-title {
         font-family: var(--font-serif);
-        font-size: 1.15rem;
+        font-size: clamp(0.98rem, 3.4vw, 1.18rem);
         font-weight: 500;
         color: var(--text-charcoal);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
-        flex-shrink: 0;
       }
 
       .desktop-nav {
         display: none;
         align-items: center;
-        gap: 24px;
+        flex-wrap: wrap;
+        gap: 18px;
       }
 
       .desktop-nav-btn {
@@ -177,11 +209,13 @@
         align-items: center;
         gap: 6px;
         flex-shrink: 0;
+        max-width: 100%;
       }
 
       .icon-btn {
         min-width: 44px;
         min-height: 44px;
+        flex-shrink: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -198,9 +232,10 @@
       .offline-banner {
         background: rgba(201, 123, 99, 0.13);
         border-bottom: 1px solid rgba(201, 123, 99, 0.28);
-        padding: 8px 16px;
+        padding: 8px var(--pad-page);
         font-size: 0.75rem;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: center;
         gap: 8px;
@@ -211,8 +246,9 @@
         flex: 1;
         width: 100%;
         max-width: 1024px;
+        min-width: 0;
         margin: 0 auto;
-        padding: 20px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+        padding: clamp(14px, 3vw, 24px) var(--pad-page) calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom, 0px));
       }
 
       /* Bottom TabBar iOS */
@@ -232,23 +268,34 @@
       .bottom-tabbar-grid {
         max-width: 480px;
         margin: 0 auto;
-        height: 58px;
+        min-height: 56px;
+        padding: 4px 6px;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: center;
       }
 
       .tab-btn {
-        min-height: 48px;
+        min-height: 44px;
+        min-width: 0;
+        padding: 4px 2px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 3px;
         color: rgba(44, 48, 46, 0.56);
-        font-size: 11px;
+        font-size: clamp(10px, 2.7vw, 11.5px);
         font-weight: 500;
+        line-height: 1.15;
         transition: color 150ms ease;
+      }
+
+      .tab-btn span {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
       }
 
       .tab-btn.is-active {
@@ -256,11 +303,15 @@
         font-weight: 600;
       }
 
-      /* Responsive Desktop Grid */
+      /* Responsive Desktop Grid (bascule automatiquement en 1 colonne dès que la largeur utile < 960px, y compris au zoom navigateur) */
       .split-layout {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(14px, 2.8vw, 22px);
+      }
+
+      .split-layout > * {
+        min-width: 0;
       }
 
       .desktop-sidebar {
@@ -295,22 +346,19 @@
         background: var(--bg-card);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-card);
-        padding: 20px;
+        padding: var(--pad-card);
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
       }
 
       .page-title {
-        font-size: 1.65rem;
-        line-height: 1.2;
-      }
-
-      @media (min-width: 640px) {
-        .page-title {
-          font-size: 1.9rem;
-        }
+        font-size: clamp(1.3rem, 4.4vw, 1.88rem);
+        line-height: 1.22;
       }
 
       .subtitle {
-        font-size: 0.875rem;
+        font-size: clamp(0.8125rem, 2.4vw, 0.9rem);
         line-height: 1.55;
         color: var(--text-muted);
       }
@@ -319,9 +367,11 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px;
+        gap: 4px 6px;
         font-size: 0.75rem;
         font-weight: 500;
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
 
       .meta-sage {
@@ -343,8 +393,8 @@
 
       .hairline-top {
         border-top: 1px solid var(--border-hairline);
-        padding-top: 16px;
-        margin-top: 16px;
+        padding-top: 14px;
+        margin-top: 14px;
       }
 
       .field-label {
@@ -359,14 +409,19 @@
         background: var(--bg-linen);
         border: 1px solid var(--border-hairline);
         border-radius: 12px;
-        padding: 14px;
+        padding: clamp(10px, 2.5vw, 14px);
         font-size: 0.875rem;
         line-height: 1.55;
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
 
-      /* Inputs & Buttons */
+      /* Inputs & Buttons (retour à la ligne fluide sous fort zoom) */
       .input-control, .textarea-control {
+        display: block;
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
         background: var(--bg-linen);
         border: 1px solid var(--border-hairline);
         border-radius: 12px;
@@ -388,15 +443,20 @@
 
       .btn {
         min-height: 44px;
+        min-width: 0;
+        max-width: 100%;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 10px 18px;
+        padding: 10px clamp(12px, 3vw, 18px);
         border-radius: var(--radius-btn);
         font-size: 0.875rem;
         font-weight: 500;
-        white-space: nowrap;
+        line-height: 1.3;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
         transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
       }
 
@@ -411,8 +471,8 @@
 
       .btn-sm {
         min-height: 40px;
-        padding: 8px 14px;
-        font-size: 0.75rem;
+        padding: 8px clamp(10px, 2.5vw, 14px);
+        font-size: 0.76rem;
       }
 
       .btn-primary {
@@ -470,15 +530,23 @@
       .btn-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px 10px;
+        min-width: 0;
+      }
+
+      @media (max-width: 480px) {
+        .btn-row > .btn {
+          flex: 1 1 150px;
+        }
       }
 
       /* Coach Chat */
       .chat-header-bar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 8px 12px;
         padding-bottom: 10px;
         margin-bottom: 14px;
         border-bottom: 1px solid var(--border-hairline);
@@ -489,6 +557,7 @@
         flex-direction: column;
         gap: 14px;
         margin-bottom: 14px;
+        min-width: 0;
       }
 
       .bubble-user-wrap {
@@ -497,15 +566,16 @@
       }
 
       .bubble-user {
-        max-width: 85%;
+        max-width: 88%;
         background: var(--primary-sage);
         color: #FFFFFF;
-        padding: 12px 16px;
+        padding: 12px 15px;
         border-radius: 16px;
         border-bottom-right-radius: 4px;
         font-size: 0.875rem;
         line-height: 1.5;
         white-space: pre-line;
+        overflow-wrap: anywhere;
       }
 
       .bubble-assistant {
@@ -513,32 +583,32 @@
         border-radius: 16px;
         border-bottom-left-radius: 4px;
         box-shadow: var(--shadow-card);
-        padding: 16px 18px;
+        padding: var(--pad-card);
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
       }
 
       .starter-strip {
         display: flex;
-        gap: 8px;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        gap: 7px;
         padding: 4px 0 10px;
-        scrollbar-width: none;
-      }
-
-      .starter-strip::-webkit-scrollbar {
-        display: none;
       }
 
       .starter-chip {
-        min-height: 40px;
-        flex-shrink: 0;
-        padding: 8px 14px;
+        min-height: 38px;
+        max-width: 100%;
+        padding: 7px 12px;
         border-radius: 12px;
         background: var(--bg-card);
         border: 1px solid var(--border-hairline);
         font-size: 0.75rem;
         font-weight: 500;
+        line-height: 1.3;
+        text-align: left;
         color: var(--text-charcoal);
-        white-space: nowrap;
+        white-space: normal;
         transition: border-color 150ms ease, color 150ms ease;
       }
 
@@ -556,10 +626,12 @@
         border-radius: 16px;
         padding: 8px;
         box-shadow: var(--shadow-card);
+        min-width: 0;
       }
 
       .composer-textarea {
         flex: 1;
+        min-width: 0;
         border: none;
         background: transparent;
         resize: none;
@@ -605,10 +677,18 @@
 
       .step-row {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 8px 10px;
         padding: 10px 0;
+        min-width: 0;
+      }
+
+      .step-row > div {
+        flex: 1 1 180px;
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
 
       /* Modals & Bottom Sheets */
@@ -658,7 +738,7 @@
         background: var(--bg-card);
         border-radius: 20px 20px 0 0;
         box-shadow: var(--shadow-modal);
-        padding: 22px;
+        padding: var(--pad-card);
       }
 
       @media (min-width: 640px) {
@@ -670,7 +750,7 @@
       .modal-head {
         background: var(--bg-card);
         border-bottom: 1px solid var(--border-hairline);
-        padding: 16px 20px;
+        padding: 14px 18px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -680,32 +760,35 @@
       .modal-body {
         flex: 1;
         overflow-y: auto;
-        padding: 18px 20px 28px;
+        padding: 16px var(--pad-card) 28px;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
       }
 
       .choice-grid-3 {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr));
         gap: 8px;
       }
 
       .choice-grid-2 {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
         gap: 8px;
       }
 
       .choice-btn {
         min-height: 46px;
+        min-width: 0;
         padding: 8px 10px;
         border-radius: 12px;
         border: 1px solid var(--border-hairline);
         background: var(--bg-linen);
         font-size: 0.78rem;
         font-weight: 500;
+        line-height: 1.25;
+        text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -753,6 +836,7 @@
         padding: 10px 12px;
         font-size: 0.78rem;
         line-height: 1.45;
+        overflow-wrap: anywhere;
       }
 
       .feedback-ok {
@@ -2191,8 +2275,8 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                         <div class="soft-box stack-sm">
                           <span class="field-label">Choisir le jour (événement journée entière)</span>
                           <div class="btn-row">
-                            <input type="date" id="cal-date-input-${escapeHTML(msg.id)}" class="input-control tabular-nums" style="flex:1;" value="${escapeHTML(state.calendarPickerDate)}" />
-                            <button type="button" class="btn btn-sm btn-terra" data-cal-export="${escapeHTML(msg.id)}">
+                            <input type="date" id="cal-date-input-${escapeHTML(msg.id)}" class="input-control tabular-nums" style="flex: 1 1 150px; min-width: 0;" value="${escapeHTML(state.calendarPickerDate)}" />
+                            <button type="button" class="btn btn-sm btn-terra" style="flex: 1 1 150px;" data-cal-export="${escapeHTML(msg.id)}">
                               Créer le rappel .ics
                             </button>
                           </div>
@@ -2529,11 +2613,11 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                       const current = p.id === activePost.id;
                       return `
                         <button type="button" class="queue-item" data-select-planned="${escapeHTML(p.id)}" style="opacity:${current ? '1' : '0.72'}">
-                          <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
+                          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; font-size:0.75rem;">
                             <span class="meta-sage tabular-nums">${escapeHTML(formatShortFrenchDate(p.date))} · ${escapeHTML(p.format)}</span>
                             ${current ? '<span class="meta-terra">Affiché</span>' : ''}
                           </div>
-                          <div class="truncate" style="font-size:0.875rem; font-weight:600; margin-top:2px;">${escapeHTML(p.title)}</div>
+                          <div style="font-size:0.875rem; font-weight:600; margin-top:2px; overflow-wrap:anywhere;">${escapeHTML(p.title)}</div>
                         </button>
                       `;
                     })
@@ -2547,7 +2631,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
               <div class="${state.plannedPosts.length > 1 ? 'split-layout' : ''}">
                 <article class="card">
                   <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-                    <div class="stack-sm">
+                    <div class="stack-sm" style="flex:1; min-width:0;">
                       <div class="meta-line">
                         <span class="meta-sage">${escapeHTML(activePost.format)}</span>
                         <span class="meta-sep">·</span>
@@ -2555,7 +2639,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                         <span class="meta-sep">·</span>
                         <span class="meta-muted tabular-nums">${escapeHTML(dateDisplay)}</span>
                       </div>
-                      <h2 style="font-size: 1.35rem;">${escapeHTML(activePost.title)}</h2>
+                      <h2 style="font-size: clamp(1.15rem, 3.6vw, 1.35rem);">${escapeHTML(activePost.title)}</h2>
                     </div>
                     <button type="button" id="delete-planned-btn" class="icon-btn" aria-label="Retirer du planning" title="Retirer">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -2603,10 +2687,10 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                   }
 
                   <div class="hairline-top btn-row">
-                    <button type="button" id="today-export-ics-btn" class="btn btn-outline" style="flex:1;">
+                    <button type="button" id="today-export-ics-btn" class="btn btn-outline" style="flex: 1 1 170px;">
                       Ajouter au Calendrier
                     </button>
-                    <button type="button" id="mark-published-btn" class="btn btn-terra" style="flex:1;">
+                    <button type="button" id="mark-published-btn" class="btn btn-terra" style="flex: 1 1 170px;">
                       Marquer comme publié ✓
                     </button>
                   </div>
@@ -2731,7 +2815,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                     return `
                   <section class="card stack-md">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-                      <div class="stack-sm">
+                      <div class="stack-sm" style="flex:1; min-width:0;">
                         <div class="meta-line">
                           <span class="meta-sage">${escapeHTML(market.location)}</span>
                           <span class="meta-sep">·</span>
@@ -2768,7 +2852,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                               <div class="meta-sage tabular-nums" style="font-size:0.74rem; font-weight:600;">
                                 ${escapeHTML(formatShortFrenchDate(step.date))} · ${escapeHTML(step.format)} · ${escapeHTML(step.objective)}
                               </div>
-                              <div class="truncate" style="font-size:0.875rem; font-weight:500; margin-top:2px;">
+                              <div style="font-size:0.875rem; font-weight:500; margin-top:2px; overflow-wrap:anywhere;">
                                 ${escapeHTML(step.title)}
                               </div>
                             </div>
@@ -2932,8 +3016,8 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
           modalRoot.innerHTML = `
             <div class="modal-backdrop" id="modal-bg">
               <div class="modal-card stack-md">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                  <h3 style="font-size:1.15rem;">Bravo ! Comment s’est passé ce post ?</h3>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <h3 style="font-size:1.15rem; flex:1; min-width:0;">Bravo ! Comment s’est passé ce post ?</h3>
                   <button type="button" id="close-modal-btn" class="icon-btn" style="margin:-8px -8px 0 0;" aria-label="Fermer">✕</button>
                 </div>
                 <div class="choice-grid-3">
@@ -2994,8 +3078,8 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
           modalRoot.innerHTML = `
             <div class="modal-backdrop" id="modal-bg">
               <form id="free-post-form" class="modal-card stack-md">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                  <h3 style="font-size:1.15rem;">Déclarer un post spontané</h3>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <h3 style="font-size:1.15rem; flex:1; min-width:0;">Déclarer un post spontané</h3>
                   <button type="button" id="close-modal-btn" class="icon-btn" style="margin:-8px -8px 0 0;" aria-label="Fermer">✕</button>
                 </div>
 
@@ -3124,7 +3208,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                       item.feeling === 'Top' ? '🤩' : item.feeling === 'Bien' ? '🙂' : '😐';
                     return `
                   <div class="card stack-sm" style="padding:16px;">
-                    <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.75rem;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; font-size:0.75rem;">
                       <span class="meta-sage tabular-nums">${escapeHTML(formatShortFrenchDate(item.publishedAt))} · ${escapeHTML(item.format)} · ${escapeHTML(item.objective)}</span>
                       <span style="font-weight:600;">${emoji} ${escapeHTML(item.feeling)}</span>
                     </div>
@@ -3239,7 +3323,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
                 <div class="modal-body">
                   <!-- Moteur IA -->
                   <section class="card stack-md" style="padding:16px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
                       <h3 style="font-size:1rem;">Moteur IA du Coach</h3>
                       ${
                         state.aiSettings.lastActiveGeminiModel && provider === 'gemini'
@@ -3285,7 +3369,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
 
                   <!-- Socle ADN -->
                   <section class="card stack-sm" style="padding:16px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
                       <h3 style="font-size:1rem;">ADN &amp; Diagnostic de la page</h3>
                       <button type="button" id="reset-dna-btn" style="font-size:0.74rem; color:var(--primary-sage); text-decoration:underline; min-height:36px;">Défaut</button>
                     </div>
@@ -3514,11 +3598,31 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
           banner.classList.toggle('hidden', navigator.onLine !== false);
         }
 
+        function syncViewportMetrics() {
+          const root = document.documentElement;
+          const vv = window.visualViewport;
+          const vpWidth = vv ? vv.width : window.innerWidth;
+          const vpHeight = vv ? vv.height : window.innerHeight;
+          const isZoomed = Boolean((vv && vv.scale > 1.12) || vpWidth <= 360 || window.innerWidth <= 360);
+          const isShort = vpHeight <= 440;
+
+          root.classList.toggle('is-zoomed', isZoomed);
+          root.classList.toggle('is-short-viewport', isShort);
+
+          const tabbar = document.querySelector('.bottom-tabbar');
+          if (tabbar && window.getComputedStyle(tabbar).display !== 'none') {
+            root.style.setProperty('--tabbar-h', `${Math.ceil(tabbar.offsetHeight)}px`);
+          } else {
+            root.style.setProperty('--tabbar-h', '0px');
+          }
+        }
+
         function render() {
           updateNavActiveState();
           if (state.activeTab === 'coach') renderCoachView();
           else if (state.activeTab === 'today') renderTodayView();
           else if (state.activeTab === 'markets') renderMarketsView();
+          requestAnimationFrame(syncViewportMetrics);
         }
 
         // Navigation onglets
@@ -3556,6 +3660,12 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
 
         window.addEventListener('online', updateOfflineBanner);
         window.addEventListener('offline', updateOfflineBanner);
+        window.addEventListener('resize', syncViewportMetrics);
+        window.addEventListener('orientationchange', syncViewportMetrics);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', syncViewportMetrics);
+          window.visualViewport.addEventListener('scroll', syncViewportMetrics);
+        }
 
         // Génération autonome des icônes PNG (Apple Touch Icon 180px + Manifest 192/512px) sans dossier externe
         function generateFloralIconPNG(size) {
@@ -3664,6 +3774,7 @@ Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale",
         updateOfflineBanner();
         updateHeaderPWAButton();
         render();
+        syncViewportMetrics();
       })();
     </script>
   </body>
