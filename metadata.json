@@ -1,0 +1,6 @@
+{
+  "name": "Ma Bulle Fleurie",
+  "description": "Coach IA et planning Instagram artisanal pour Ma Bulle Fleurie : idées de posts en 1 clic, rétroplanning marchés et export calendrier.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
