@@ -20,17 +20,3550 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="BulleFleurie" />
+
+    <!-- Icône SVG florale intégrée (autonome même sans fichiers externes) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'%3E%3Crect width='512' height='512' rx='112' fill='%23FAF8F5'/%3E%3Ccircle cx='256' cy='256' r='184' fill='%235F7A6A' fill-opacity='0.1'/%3E%3Cpath d='M256 382V196' stroke='%235F7A6A' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M256 312C214 306 184 274 186 240C220 238 250 268 256 312Z' fill='%235F7A6A'/%3E%3Cpath d='M256 286C296 278 326 246 324 214C290 212 262 242 256 286Z' fill='%235F7A6A' fill-opacity='0.82'/%3E%3Cpath d='M256 126C276 154 276 184 256 206C236 184 236 154 256 126Z' fill='%23C97B63'/%3E%3Cpath d='M214 146C240 162 252 188 242 212C216 204 202 178 214 146Z' fill='%23C97B63' fill-opacity='0.86'/%3E%3Cpath d='M298 146C272 162 260 188 270 212C296 204 310 178 298 146Z' fill='%23C97B63' fill-opacity='0.86'/%3E%3Ccircle cx='256' cy='202' r='16' fill='%23FAF8F5' stroke='%23C97B63' stroke-width='8'/%3E%3C/svg%3E"
+    />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.json" id="pwa-manifest-link" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <style>
+      :root {
+        --bg-linen: #FAF8F5;
+        --bg-card: #FFFFFF;
+        --bg-subtle: #F4EFE8;
+        --primary-sage: #5F7A6A;
+        --primary-sage-dark: #4C6355;
+        --accent-terra: #C97B63;
+        --accent-terra-dark: #B66750;
+        --text-charcoal: #2C302E;
+        --text-muted: rgba(44, 48, 46, 0.65);
+        --text-soft: rgba(44, 48, 46, 0.45);
+        --border-hairline: #EAE4DA;
+        --border-input: #DCD4C8;
+        --shadow-card: 0 2px 12px rgba(44, 48, 46, 0.05);
+        --shadow-modal: 0 18px 42px rgba(44, 48, 46, 0.18);
+        --radius-card: 16px;
+        --radius-btn: 12px;
+        --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+        --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-linen);
+        color: var(--text-charcoal);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      h1, h2, h3, .font-display {
+        font-family: var(--font-serif);
+        margin: 0;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      button, input, textarea, select {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* Layout Shell */
+      .app-shell {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .top-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(250, 248, 245, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-hairline);
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+
+      .top-header-inner {
+        max-width: 1024px;
+        margin: 0 auto;
+        height: 52px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-title {
+        font-family: var(--font-serif);
+        font-size: 1.15rem;
+        font-weight: 500;
+        color: var(--text-charcoal);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .desktop-nav {
+        display: none;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .desktop-nav-btn {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        padding: 8px 2px;
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
+        transition: color 150ms ease, border-color 150ms ease;
+      }
+
+      .desktop-nav-btn:hover {
+        color: var(--text-charcoal);
+      }
+
+      .desktop-nav-btn.is-active {
+        color: var(--primary-sage);
+        border-bottom-color: var(--primary-sage);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-btn);
+        color: rgba(44, 48, 46, 0.78);
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .icon-btn:hover {
+        background: var(--bg-card);
+        color: var(--text-charcoal);
+      }
+
+      .offline-banner {
+        background: rgba(201, 123, 99, 0.13);
+        border-bottom: 1px solid rgba(201, 123, 99, 0.28);
+        padding: 8px 16px;
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-align: center;
+      }
+
+      .main-content {
+        flex: 1;
+        width: 100%;
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 20px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Bottom TabBar iOS */
+      .bottom-tabbar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-hairline);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .bottom-tabbar-grid {
+        max-width: 480px;
+        margin: 0 auto;
+        height: 58px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        align-items: center;
+      }
+
+      .tab-btn {
+        min-height: 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: rgba(44, 48, 46, 0.56);
+        font-size: 11px;
+        font-weight: 500;
+        transition: color 150ms ease;
+      }
+
+      .tab-btn.is-active {
+        color: var(--primary-sage);
+        font-weight: 600;
+      }
+
+      /* Responsive Desktop Grid */
+      .split-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .desktop-sidebar {
+        display: none;
+      }
+
+      @media (min-width: 960px) {
+        .desktop-nav {
+          display: flex;
+        }
+        .bottom-tabbar {
+          display: none;
+        }
+        .main-content {
+          padding: 28px 24px 44px;
+        }
+        .split-layout {
+          grid-template-columns: minmax(0, 1fr) 300px;
+          gap: 24px;
+          align-items: start;
+        }
+        .split-layout.markets-split {
+          grid-template-columns: 360px minmax(0, 1fr);
+        }
+        .desktop-sidebar {
+          display: block;
+        }
+      }
+
+      /* Cards & Typography */
+      .card {
+        background: var(--bg-card);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        padding: 20px;
+      }
+
+      .page-title {
+        font-size: 1.65rem;
+        line-height: 1.2;
+      }
+
+      @media (min-width: 640px) {
+        .page-title {
+          font-size: 1.9rem;
+        }
+      }
+
+      .subtitle {
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+      }
+
+      .meta-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .meta-sage {
+        color: var(--primary-sage);
+      }
+
+      .meta-terra {
+        color: var(--accent-terra);
+      }
+
+      .meta-muted {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .meta-sep {
+        color: rgba(44, 48, 46, 0.28);
+      }
+
+      .hairline-top {
+        border-top: 1px solid var(--border-hairline);
+        padding-top: 16px;
+        margin-top: 16px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .soft-box {
+        background: var(--bg-linen);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 0.875rem;
+        line-height: 1.55;
+      }
+
+      /* Inputs & Buttons */
+      .input-control, .textarea-control {
+        width: 100%;
+        background: var(--bg-linen);
+        border: 1px solid var(--border-hairline);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--text-charcoal);
+        transition: border-color 150ms ease;
+      }
+
+      .input-control {
+        min-height: 44px;
+      }
+
+      .input-control:focus, .textarea-control:focus {
+        outline: none;
+        border-color: var(--primary-sage);
+      }
+
+      .btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: var(--radius-btn);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-sm {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 0.75rem;
+      }
+
+      .btn-primary {
+        background: var(--primary-sage);
+        color: #FFFFFF;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-sage-dark);
+      }
+
+      .btn-terra {
+        background: var(--accent-terra);
+        color: #FFFFFF;
+      }
+
+      .btn-terra:hover:not(:disabled) {
+        background: var(--accent-terra-dark);
+      }
+
+      .btn-outline {
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        color: var(--text-charcoal);
+      }
+
+      .btn-outline:hover:not(:disabled) {
+        background: var(--bg-linen);
+      }
+
+      .btn-soft {
+        background: var(--bg-linen);
+        border: 1px solid var(--border-hairline);
+        color: var(--text-charcoal);
+      }
+
+      .btn-soft:hover:not(:disabled) {
+        background: var(--bg-subtle);
+      }
+
+      .btn-dashed {
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px dashed rgba(95, 122, 106, 0.5);
+        color: var(--primary-sage);
+      }
+
+      .btn-dashed:hover {
+        background: var(--bg-card);
+      }
+
+      .btn-block {
+        width: 100%;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      /* Coach Chat */
+      .chat-header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .chat-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .bubble-user-wrap {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .bubble-user {
+        max-width: 85%;
+        background: var(--primary-sage);
+        color: #FFFFFF;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border-bottom-right-radius: 4px;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        white-space: pre-line;
+      }
+
+      .bubble-assistant {
+        background: var(--bg-card);
+        border-radius: 16px;
+        border-bottom-left-radius: 4px;
+        box-shadow: var(--shadow-card);
+        padding: 16px 18px;
+      }
+
+      .starter-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 0 10px;
+        scrollbar-width: none;
+      }
+
+      .starter-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .starter-chip {
+        min-height: 40px;
+        flex-shrink: 0;
+        padding: 8px 14px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-charcoal);
+        white-space: nowrap;
+        transition: border-color 150ms ease, color 150ms ease;
+      }
+
+      .starter-chip:hover {
+        border-color: var(--primary-sage);
+        color: var(--primary-sage);
+      }
+
+      .composer-box {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hairline);
+        border-radius: 16px;
+        padding: 8px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .composer-textarea {
+        flex: 1;
+        border: none;
+        background: transparent;
+        resize: none;
+        padding: 8px 10px;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        min-height: 44px;
+      }
+
+      .composer-textarea:focus {
+        outline: none;
+      }
+
+      .send-btn {
+        min-width: 44px;
+        min-height: 44px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: var(--primary-sage);
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .send-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* Lists & Dividers */
+      .list-divide > * + * {
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .queue-item {
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 0;
+        text-align: left;
+        display: block;
+      }
+
+      .step-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+      }
+
+      /* Modals & Bottom Sheets */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(44, 48, 46, 0.44);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+      }
+
+      @media (min-width: 640px) {
+        .modal-backdrop {
+          align-items: center;
+          padding: 16px;
+        }
+      }
+
+      .modal-sheet {
+        width: 100%;
+        max-width: 520px;
+        max-height: 92dvh;
+        background: var(--bg-linen);
+        border-radius: 24px 24px 0 0;
+        box-shadow: var(--shadow-modal);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      @media (min-width: 640px) {
+        .modal-sheet {
+          border-radius: 18px;
+        }
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 440px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        background: var(--bg-card);
+        border-radius: 20px 20px 0 0;
+        box-shadow: var(--shadow-modal);
+        padding: 22px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-card {
+          border-radius: 16px;
+        }
+      }
+
+      .modal-head {
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 20px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .choice-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .choice-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .choice-btn {
+        min-height: 46px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-linen);
+        font-size: 0.78rem;
+        font-weight: 500;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .choice-btn.is-selected {
+        border-color: var(--primary-sage);
+        background: rgba(95, 122, 106, 0.12);
+        color: var(--text-charcoal);
+        font-weight: 600;
+      }
+
+      .choice-btn.is-selected-solid {
+        border-color: var(--primary-sage);
+        background: var(--primary-sage);
+        color: #FFFFFF;
+      }
+
+      .password-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .password-wrap .input-control {
+        padding-right: 46px;
+      }
+
+      .password-toggle {
+        position: absolute;
+        right: 4px;
+        min-width: 40px;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+      }
+
+      .feedback-box {
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .feedback-ok {
+        background: rgba(95, 122, 106, 0.12);
+      }
+
+      .feedback-warn {
+        background: rgba(201, 123, 99, 0.14);
+      }
+
+      .stack-sm > * + * { margin-top: 8px; }
+      .stack-md > * + * { margin-top: 14px; }
+      .stack-lg > * + * { margin-top: 20px; }
+
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
   </head>
-  <body class="bg-[#FAF8F5] text-[#2C302E] antialiased selection:bg-[#5F7A6A]/15 selection:text-[#2C302E]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+
+  <body>
+    <div class="app-shell">
+      <!-- En-tête minimaliste -->
+      <header class="top-header">
+        <div class="top-header-inner">
+          <span class="brand-title">Ma Bulle Fleurie</span>
+
+          <nav class="desktop-nav" aria-label="Navigation principale ordinateur">
+            <button type="button" class="desktop-nav-btn" data-nav="today">Aujourd’hui</button>
+            <button type="button" class="desktop-nav-btn" data-nav="markets">Marchés</button>
+            <button type="button" class="desktop-nav-btn is-active" data-nav="coach">Coach IA</button>
+          </nav>
+
+          <div class="header-actions">
+            <button type="button" id="header-pwa-btn" class="btn btn-sm btn-primary hidden"></button>
+            <button
+              type="button"
+              id="open-settings-btn"
+              class="icon-btn"
+              aria-label="Ouvrir les réglages"
+              title="Réglages"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Indicateur hors-ligne -->
+      <div id="offline-banner" class="offline-banner hidden" role="status">
+        <span>Mode hors-ligne actif · Vos trames d’atelier et l’export calendrier restent disponibles.</span>
+      </div>
+
+      <!-- Zone de contenu dynamique -->
+      <main id="app-main" class="main-content"></main>
+
+      <!-- TabBar iOS fixe en bas -->
+      <nav class="bottom-tabbar" aria-label="Navigation principale mobile">
+        <div class="bottom-tabbar-grid">
+          <button type="button" class="tab-btn" data-nav="today">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Aujourd’hui</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-nav="markets">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l1-5h16l1 5"></path>
+              <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path>
+              <path d="M5 12v8h14v-8"></path>
+            </svg>
+            <span>Marchés</span>
+          </button>
+
+          <button type="button" class="tab-btn is-active" data-nav="coach">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>Coach IA</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Conteneur de modales -->
+    <div id="modal-root"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ==========================================================================
+         * 1. UTILITAIRES GÉNÉRAUX & SÉCURITÉ DOM
+         * ========================================================================== */
+        function escapeHTML(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function getTodayISO() {
+          const now = new Date();
+          const y = now.getFullYear();
+          const m = String(now.getMonth() + 1).padStart(2, '0');
+          const d = String(now.getDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+
+        function addDaysISO(baseISO, days) {
+          const [y, m, d] = baseISO.split('-').map(Number);
+          const dt = new Date(y, m - 1, d + days);
+          const yy = dt.getFullYear();
+          const mm = String(dt.getMonth() + 1).padStart(2, '0');
+          const dd = String(dt.getDate()).padStart(2, '0');
+          return `${yy}-${mm}-${dd}`;
+        }
+
+        function daysBetween(fromISO, toISO) {
+          const [y1, m1, d1] = fromISO.split('-').map(Number);
+          const [y2, m2, d2] = toISO.split('-').map(Number);
+          return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+        }
+
+        function formatShortFrenchDate(iso) {
+          if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+          const [y, m, d] = iso.split('-').map(Number);
+          return new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          });
+        }
+
+        /* ==========================================================================
+         * 2. STOCKAGE LOCAL ÉCONOME & PASSERELLE ONEDRIVE (SANS CHAT SUR DISQUE)
+         * ========================================================================== */
+        const DEFAULT_BRAND_DNA =
+          'Compte artisanal de créations en fleurs séchées et stabilisées basé en Ardèche/Drôme (Guilherand-Granges / Saint-Péray / Valence). Univers doux, poétique, naturel et fait-main (couronnes murales, cloches fleuries, bouquets, cadeaux personnalisés, marchés de créateurs). Axes prioritaires de croissance : humaniser le compte (montrer la créatrice en atelier), multiplier les formats courts dynamiques (Reels 5-8s), ancrer la visibilité locale (07/26) et convertir les visiteurs des marchés en abonnés engagés.';
+
+        const STORAGE_KEYS = {
+          DNA: 'mbf_brand_dna_v1',
+          PLANNED: 'mbf_planned_posts_v1',
+          HISTORY: 'mbf_published_history_v1',
+          MARKETS: 'mbf_markets_v1',
+          AI_SETTINGS: 'mbf_ai_settings_v1',
+        };
+
+        function safeParse(raw, fallback) {
+          if (!raw) return fallback;
+          try {
+            return JSON.parse(raw);
+          } catch {
+            return fallback;
+          }
+        }
+
+        const StorageService = {
+          loadBrandDNA() {
+            const v = localStorage.getItem(STORAGE_KEYS.DNA);
+            return v && v.trim() ? v : DEFAULT_BRAND_DNA;
+          },
+          saveBrandDNA(dna) {
+            localStorage.setItem(STORAGE_KEYS.DNA, dna);
+          },
+          loadPlannedPosts() {
+            const list = safeParse(localStorage.getItem(STORAGE_KEYS.PLANNED), []);
+            return Array.isArray(list) ? list.sort((a, b) => a.date.localeCompare(b.date)) : [];
+          },
+          savePlannedPosts(posts) {
+            const sorted = [...posts].sort((a, b) => a.date.localeCompare(b.date));
+            localStorage.setItem(STORAGE_KEYS.PLANNED, JSON.stringify(sorted));
+          },
+          loadPublishedHistory() {
+            const list = safeParse(localStorage.getItem(STORAGE_KEYS.HISTORY), []);
+            return Array.isArray(list)
+              ? list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+              : [];
+          },
+          savePublishedHistory(history) {
+            const sorted = [...history].sort((a, b) =>
+              b.publishedAt.localeCompare(a.publishedAt)
+            );
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(sorted));
+          },
+          loadMarkets() {
+            const list = safeParse(localStorage.getItem(STORAGE_KEYS.MARKETS), []);
+            return Array.isArray(list)
+              ? list.sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+              : [];
+          },
+          saveMarkets(markets) {
+            const sorted = [...markets].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+            localStorage.setItem(STORAGE_KEYS.MARKETS, JSON.stringify(sorted));
+          },
+          loadAISettings() {
+            const saved = safeParse(localStorage.getItem(STORAGE_KEYS.AI_SETTINGS), null);
+            return saved && typeof saved === 'object'
+              ? {
+                  provider: saved.provider === 'openai' ? 'openai' : 'gemini',
+                  geminiApiKey: saved.geminiApiKey || '',
+                  openaiApiKey: saved.openaiApiKey || '',
+                  lastActiveGeminiModel: saved.lastActiveGeminiModel || '',
+                }
+              : {
+                  provider: 'gemini',
+                  geminiApiKey: '',
+                  openaiApiKey: '',
+                  lastActiveGeminiModel: '',
+                };
+          },
+          saveAISettings(settings) {
+            localStorage.setItem(STORAGE_KEYS.AI_SETTINGS, JSON.stringify(settings));
+          },
+          async exportPlanningToOneDrive() {
+            const payload = {
+              app: 'mabullefleurie-coach',
+              version: 1,
+              exportedAt: new Date().toISOString(),
+              brandDNA: this.loadBrandDNA(),
+              plannedPosts: this.loadPlannedPosts(),
+              markets: this.loadMarkets(),
+              publishedHistory: this.loadPublishedHistory(),
+            };
+            const json = JSON.stringify(payload, null, 2);
+            const fileName = 'mabullefleurie-planning.json';
+            const blob = new Blob([json], { type: 'application/json' });
+            const file = new File([blob], fileName, { type: 'application/json' });
+
+            if (
+              navigator.share &&
+              navigator.canShare &&
+              navigator.canShare({ files: [file] })
+            ) {
+              try {
+                await navigator.share({
+                  title: 'Sauvegarde Ma Bulle Fleurie',
+                  text: 'Planning et mémoire Instagram Ma Bulle Fleurie',
+                  files: [file],
+                });
+                return 'shared';
+              } catch (err) {
+                if (err && err.name === 'AbortError') throw err;
+              }
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return 'downloaded';
+          },
+          mergeImportedPlanning(rawJson) {
+            const parsed = JSON.parse(rawJson);
+            if (!parsed || typeof parsed !== 'object') {
+              throw new Error('Fichier JSON invalide.');
+            }
+            const currentPlanned = this.loadPlannedPosts();
+            const currentMarkets = this.loadMarkets();
+            const currentHistory = this.loadPublishedHistory();
+            let currentDNA = this.loadBrandDNA();
+
+            const plannedIds = new Set(currentPlanned.map((p) => p.id));
+            let addedPosts = 0;
+            for (const post of Array.isArray(parsed.plannedPosts) ? parsed.plannedPosts : []) {
+              if (post && post.id && post.date && post.caption && !plannedIds.has(post.id)) {
+                currentPlanned.push(post);
+                plannedIds.add(post.id);
+                addedPosts++;
+              }
+            }
+
+            const marketIds = new Set(currentMarkets.map((m) => m.id));
+            let addedMarkets = 0;
+            for (const m of Array.isArray(parsed.markets) ? parsed.markets : []) {
+              if (m && m.id && m.name && !marketIds.has(m.id)) {
+                currentMarkets.push(m);
+                marketIds.add(m.id);
+                addedMarkets++;
+              }
+            }
+
+            const historyIds = new Set(currentHistory.map((h) => h.id));
+            let addedHistory = 0;
+            for (const h of Array.isArray(parsed.publishedHistory) ? parsed.publishedHistory : []) {
+              if (h && h.id && h.publishedAt && !historyIds.has(h.id)) {
+                currentHistory.push(h);
+                historyIds.add(h.id);
+                addedHistory++;
+              }
+            }
+
+            if (
+              typeof parsed.brandDNA === 'string' &&
+              parsed.brandDNA.trim() &&
+              currentDNA === DEFAULT_BRAND_DNA
+            ) {
+              currentDNA = parsed.brandDNA;
+              this.saveBrandDNA(currentDNA);
+            }
+
+            this.savePlannedPosts(currentPlanned);
+            this.saveMarkets(currentMarkets);
+            this.savePublishedHistory(currentHistory);
+
+            return { addedPosts, addedMarkets, addedHistory };
+          },
+        };
+
+        /* ==========================================================================
+         * 3. EXPORTATEUR CALENDRIER UNIVERSEL (.ICS JOURNÉE ENTIÈRE)
+         * ========================================================================== */
+        function escapeICS(value) {
+          return String(value || '')
+            .replace(/\\/g, '\\\\')
+            .replace(/\r\n/g, '\\n')
+            .replace(/\n/g, '\\n')
+            .replace(/\r/g, '\\n')
+            .replace(/;/g, '\\;')
+            .replace(/,/g, '\\,');
+        }
+
+        function foldICSLine(line) {
+          if (line.length <= 72) return line;
+          const out = [line.slice(0, 72)];
+          let rest = line.slice(72);
+          while (rest.length > 0) {
+            out.push(' ' + rest.slice(0, 71));
+            rest = rest.slice(71);
+          }
+          return out.join('\r\n');
+        }
+
+        function compactDate(iso) {
+          return iso.replace(/-/g, '');
+        }
+
+        function nextDayCompact(iso) {
+          return compactDate(addDaysISO(iso, 1));
+        }
+
+        function buildVEventLines(item, index) {
+          const uid = `mbf-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}@mabullefleurie.fr`;
+          const dtStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+          const descParts = [
+            'IDEE VISUELLE :',
+            item.visualIdea || '',
+            '',
+            'LEGENDE A COPIER :',
+            item.caption || '',
+            '',
+            'HASHTAGS :',
+            item.hashtags || '',
+          ];
+          if (item.algoTip) {
+            descParts.push('', 'ASTUCE ALGORITHME :', item.algoTip);
+          }
+
+          const lines = [
+            'BEGIN:VEVENT',
+            `UID:${uid}`,
+            `DTSTAMP:${dtStamp}`,
+            `DTSTART;VALUE=DATE:${compactDate(item.date)}`,
+            `DTEND;VALUE=DATE:${nextDayCompact(item.date)}`,
+            foldICSLine(`SUMMARY:${escapeICS(item.title)}`),
+            foldICSLine(`DESCRIPTION:${escapeICS(descParts.join('\n'))}`),
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:Publication Insta du jour - Ma Bulle Fleurie',
+            'TRIGGER;RELATED=START:PT9H',
+            'END:VALARM',
+            'END:VEVENT',
+          ];
+          return lines;
+        }
+
+        function downloadICS(content, filename) {
+          const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename.endsWith('.ics') ? filename : `${filename}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportToCalendar({ title, date, visualIdea, caption, hashtags, algoTip }, filename) {
+          const lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Ma Bulle Fleurie//Coach Planning Insta//FR',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            ...buildVEventLines({ title, date, visualIdea, caption, hashtags, algoTip }, 0),
+            'END:VCALENDAR',
+          ];
+          downloadICS(lines.join('\r\n'), filename || `mabullefleurie-${date || 'post'}.ics`);
+        }
+
+        function exportMultipleToCalendar(items, filename) {
+          if (!items.length) return;
+          const eventLines = items.flatMap((it, idx) => buildVEventLines(it, idx));
+          const lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Ma Bulle Fleurie//Retroplanning Marche//FR',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            ...eventLines,
+            'END:VCALENDAR',
+          ];
+          downloadICS(lines.join('\r\n'), filename);
+        }
+
+        /* ==========================================================================
+         * 4. BIBLIOTHÈQUE HORS-LIGNE (28 TRAMES FLEURS SÉCHÉES)
+         * ========================================================================== */
+        const OFFLINE_TEMPLATES = [
+          {
+            keywords: ['atelier', '2 min', 'rapide', 'matin', 'creation', 'cours'],
+            format: 'Reel',
+            objective: 'Coulisses',
+            title: '6 secondes sur l’établi fleuri',
+            visualIdea: 'Plan fixe en lumière naturelle du matin : vos mains qui nouent un ruban de lin autour d’un bouquet d’avoine, lagurus et immortelles (6 secondes).',
+            caption: 'Petite pause douceur à l’atelier entre deux commandes.\nIci, chaque brin est choisi à la main pour garder ses couleurs des mois durant.\n\nLequel de ces tons naturels préféreriez-vous chez vous ? Dites-le-moi en commentaire.',
+            hashtags: '#mabullefleurie #fleurssechees #atelierfloral #faitmainfrance #ardeche #drome #decorationnaturelle #artisanatfrancais',
+            algoTip: 'Ajoutez un audio tendance doux à 10 % de volume et géolocalisez Saint-Péray ou Valence.',
+          },
+          {
+            keywords: ['bouquet', 'creation', 'en cours', 'commande', 'personnalise'],
+            format: 'Reel',
+            objective: 'Produit',
+            title: 'Zoom texture sur le bouquet du jour',
+            visualIdea: 'Lent mouvement de caméra de bas en haut sur le bouquet posé sur une table en bois clair ou contre un mur lin (7 secondes).',
+            caption: 'Le bouquet du jour vient tout juste de prendre forme sur la table de l’atelier.\nEntre épis dorés, eucalyptus stabilisé et touches terracotta, il apporte une chaleur douce qui ne fanera pas.\n\nEnvie d’une composition sur-mesure ? Écrivez-moi en message privé.',
+            hashtags: '#mabullefleurie #bouquetfleurssechees #fleuristeardeche #valencedrome #decoartisanale #cadeaupersonnalise #fleursdurables',
+            algoTip: 'Écrivez 3 mots simples directement sur la vidéo ("Fait main en Ardèche") dès la première seconde.',
+          },
+          {
+            keywords: ['qui suis-je', 'presentation', 'creatrice', 'portrait', 'histoire'],
+            format: 'Carrousel',
+            objective: 'Qui suis-je',
+            title: 'La créatrice derrière Ma Bulle Fleurie',
+            visualIdea: 'Slide 1 : Portrait souriant en atelier avec une couronne dans les mains. Slide 2 : Gros plan sur les mains qui tressent. Slide 3 : Bottes de fleurs suspendues.',
+            caption: 'On prend rarement le temps de se présenter par ici !\nMoi c’est votre fleuriste derrière Ma Bulle Fleurie, installée entre Ardèche et Drôme.\n\nCe que j’aime par-dessus tout : composer des pièces poétiques en fleurs séchées qui traversent les saisons.\n\nEt vous, plutôt couronne murale ou cloche fleurie ? 🌿',
+            hashtags: '#mabullefleurie #portraitdecreateur #ardeche #guilherandgranges #saintperay #valence #fleurssechees #artisanatlocal',
+            algoTip: 'Les portraits en Slide 1 génèrent nettement plus d’interactions locales.',
+          },
+          {
+            keywords: ['couronne', 'murale', 'porte', 'cerceau', 'laiton'],
+            format: 'Carrousel',
+            objective: 'Produit',
+            title: 'Détails d’une couronne murale asymétrique',
+            visualIdea: 'Slide 1 : Couronne accrochée sur un mur clair. Slide 2 : Zoom sur les fleurs d’immortelle et phalaris. Slide 3 : Vue d’ensemble dans la pièce.',
+            caption: 'Une couronne murale pour habiller un mur tout en légèreté.\nComposée brin par brin sur un anneau fin, elle trouve sa place aussi bien dans une entrée que dans une chambre.\n\nVous la verriez plutôt au-dessus d’un buffet ou près d’un miroir ?',
+            hashtags: '#mabullefleurie #couronnefleurie #couronnefleurssechees #decomurale #faitmainardeche #decobohème #fleursstabilisees',
+            algoTip: 'Posez une question binaire en fin de légende pour encourager les commentaires rapides.',
+          },
+          {
+            keywords: ['cloche', 'cadeau', 'verre', 'fete', 'anniversaire'],
+            format: 'Story',
+            objective: 'Produit',
+            title: 'Sous cloche : un souvenir qui dure',
+            visualIdea: 'Photo prise de 3/4 près d’une fenêtre pour laisser passer la lumière à travers le verre de la cloche fleurie.',
+            caption: 'Sous sa cloche de verre, cette composition est protégée de la poussière et garde son éclat des années.\nUne jolie attention personnalisable avec un petit mot.',
+            hashtags: '#mabullefleurie #clochefleurie #ideecadeau #fleurssechees #artisanatdrome #cadeaufaitmain',
+            algoTip: 'Ajoutez un sticker Sondage en Story ("Pour offrir / Pour chez moi").',
+          },
+          {
+            keywords: ['marche', 'stand', 'createurs', 'valence', 'saint-peray', 'local'],
+            format: 'Story',
+            objective: 'Coulisses',
+            title: 'Préparatifs de caisse avant le marché',
+            visualIdea: 'Photo vue de dessus de vos étiquettes kraft, rubans et créations prêtes à être emballées dans les caisses.',
+            caption: 'Les caisses se remplissent doucement à l’atelier !\nJe prépare une sélection toute fraîche de cloches, bouquets et mini-couronnes pour notre prochain rendez-vous local.\n\nQui passe me faire un petit coucou ? ✨',
+            hashtags: '#mabullefleurie #marchedecreateurs #ardeche #drome #saintperay #valence #consommerlocal',
+            algoTip: 'Ajoutez le sticker Lieu avec le nom exact de la commune du marché.',
+          },
+          {
+            keywords: ['bilan', 'avis', 'client', 'merci', 'preuve', 'retour'],
+            format: 'Story',
+            objective: 'Preuve sociale',
+            title: 'Un mot doux reçu après commande',
+            visualIdea: 'Fond photo flouté d’un bouquet avec la capture du message client recadrée proprement au centre.',
+            caption: 'Lire vos retours quand vous déballez vos créations, c’est ce qui donne tout son sens à mes journées d’atelier.\nMerci infiniment pour votre confiance !',
+            hashtags: '#mabullefleurie #avisclient #merci #artisanatfrancais #fleurssechees #faitmain',
+            algoTip: 'Enchaînez cette Story avec un sticker Question "Une envie spéciale ?".',
+          },
+          {
+            keywords: ['emballage', 'colis', 'papier', 'soie', 'atelier'],
+            format: 'Reel',
+            objective: 'Coulisses',
+            title: 'Emballer une création avec soin',
+            visualIdea: 'Vidéo rapide (6s) : papier de soie, ficelle de jute et petit brin de lavande glissé sous le nœud.',
+            caption: 'Avant de partir rejoindre votre salon, chaque création est emmitouflée avec douceur (et un petit brin glissé en surprise).\n\nPrête pour le départ depuis l’Ardèche !',
+            hashtags: '#mabullefleurie #preparerlescommandes #smallbusinessfrance #fleurssechees #ardeche',
+            algoTip: 'Les vidéos ASMR d’emballage fonctionnent très bien sans voix, juste avec le bruit du papier.',
+          },
+          {
+            keywords: ['couleur', 'palette', 'inspiration', 'saison', 'automne', 'hiver', 'printemps'],
+            format: 'Carrousel',
+            objective: 'Coulisses',
+            title: 'La palette végétale de la semaine',
+            visualIdea: 'Slide 1 : 4 à 5 bottes de fleurs alignées par dégradé de couleurs sur fond lin. Slide 2 : Le bouquet fini issu de ces teintes.',
+            caption: 'Les nuances qui m’inspirent cette semaine à l’atelier : sauge, lin, terracotta et touche dorée.\nAssembler les tiges brutes révèle déjà l’ambiance du bouquet final.\n\nQuelle teinte vous attire en premier ?',
+            hashtags: '#mabullefleurie #palettecouleurs #fleurssechees #inspirationdeco #artisanatardeche',
+            algoTip: 'Invitez à enregistrer le post pour de futures idées déco.',
+          },
+          {
+            keywords: ['entretien', 'conseil', 'poussiere', 'soleil', 'astuce', 'durer'],
+            format: 'Carrousel',
+            objective: 'Preuve sociale',
+            title: '3 gestes simples pour garder vos fleurs séchées des années',
+            visualIdea: 'Slide 1 : Titre clair sur photo d’un bouquet lumineux. Slide 2 : Éviter le soleil direct. Slide 3 : Coup de sèche-cheveux air froid.',
+            caption: 'On me demande souvent sur les marchés : « Comment on entretient un bouquet sec ? »\n1. À l’abri de l’humidité.\n2. Loin d’une vitre en plein soleil.\n3. Un petit coup de sèche-cheveux air froid à 30 cm pour la poussière.\n\nEnregistrez ce mémo pour plus tard !',
+            hashtags: '#mabullefleurie #conseilfleurssechees #astucedeco #fleursdurables #bouquetsec #ardeche',
+            algoTip: 'Les carrousels mémo favorisent les enregistrements.',
+          },
+          {
+            keywords: ['soliflore', 'vase', 'mini', 'bureau', 'table'],
+            format: 'Story',
+            objective: 'Produit',
+            title: 'Mini bouquet & soliflore sur un coin de bureau',
+            visualIdea: 'Photo lumineuse d’un petit soliflore en céramique posé près d’un carnet et d’une tasse.',
+            caption: 'Il suffit parfois de trois tiges bien choisies pour réveiller un coin de bureau ou une table de chevet.\nDisponibles à l’atelier et sur mes prochains marchés !',
+            hashtags: '#mabullefleurie #minibouquet #soliflore #decobureau #fleurssechees #saintperay',
+            algoTip: 'Utilisez le sticker Curseur emoji pour mesurer l’intérêt en un tap.',
+          },
+          {
+            keywords: ['mariage', 'evenement', 'table', 'centre', 'peigne', 'accessoire'],
+            format: 'Carrousel',
+            objective: 'Produit',
+            title: 'Fleurs séchées pour vos jolis jours',
+            visualIdea: 'Slide 1 : Peigne fleuri ou boutonnière posé sur du lin froissé. Slide 2 : Détail des fleurs stabilisées.',
+            caption: 'Pour un mariage, un baptême ou un dîner en famille, les fleurs séchées se préparent sans stress et chacun garde son souvenir après la fête.\n\nUn événement prévu en Ardèche ou Drôme ?',
+            hashtags: '#mabullefleurie #mariageardeche #mariagedrome #peignefleuri #fleursstabilisees #bouquetmariee',
+            algoTip: 'Taguez #ardeche #drome #valence pour toucher les futurs mariés locaux.',
+          },
+          {
+            keywords: ['guilherand', 'saint-peray', 'valence', 'ardeche', 'drome', 'local'],
+            format: 'Story',
+            objective: 'Qui suis-je',
+            title: 'Ancrage local entre Rhône et collines',
+            visualIdea: 'Courte vidéo face fenêtre ou photo de votre table de travail avec lumière naturelle.',
+            caption: 'Créer ici, entre Guilherand-Granges, Saint-Péray et Valence, c’est ce qui nourrit mon envie de circuits courts et de vraies rencontres sur les marchés.\nMerci de soutenir l’artisanat local !',
+            hashtags: '#mabullefleurie #guilherandgranges #saintperay #valence #ardechedrome #createurlocal',
+            algoTip: 'Ajoutez le sticker de localisation de votre commune.',
+          },
+          {
+            keywords: ['commande', 'personnalisation', 'prenom', 'carte', 'cadeau'],
+            format: 'Story',
+            objective: 'Preuve sociale',
+            title: 'Le détail du mot personnalisé',
+            visualIdea: 'Gros plan sur une petite étiquette en papier texturé avec ficelle de lin posée à côté d’un bouquet.',
+            caption: 'Chaque commande cadeau peut partir avec votre petit mot écrit à la main.\nParce que ce sont les petits détails qui font les beaux souvenirs.',
+            hashtags: '#mabullefleurie #cadeauunique #faitmain #fleurssechees #petiteattention',
+            algoTip: 'Proposez un sticker "DM moi" pour les commandes cadeaux.',
+          },
+          {
+            keywords: ['reel', 'tendance', 'avant', 'apres', 'transformation'],
+            format: 'Reel',
+            objective: 'Coulisses',
+            title: 'Avant / Après : de la botte brute à la couronne',
+            visualIdea: '2 plans simples : 2 secondes sur les tiges posées à plat sur la table, puis 4 secondes sur la couronne terminée.',
+            caption: 'Tout commence toujours avec quelques bottes posées en vrac sur l’établi… et beaucoup de patience.\nLa transformation du jour en 6 secondes chrono !\n\nVous aimez voir les coulisses ?',
+            hashtags: '#mabullefleurie #avantapres #reelatelier #couronnefleurie #fleurssechees #artisanat',
+            algoTip: 'Faites la transition nette au changement de rythme musical.',
+          },
+          {
+            keywords: ['stock', 'piece unique', 'derniere', 'disponible'],
+            format: 'Story',
+            objective: 'Produit',
+            title: 'Pièce unique disponible aujourd’hui',
+            visualIdea: 'Photo nette en format vertical 9:16 sur fond neutre.',
+            caption: 'Cette pièce unique vient d’être terminée et n’attend que son nouveau foyer.\nRemise en main propre secteur Valence / Saint-Péray ou envoi soigné.',
+            hashtags: '#mabullefleurie #pieceunique #disponible #fleurssechees #ardeche #valence',
+            algoTip: 'Mentionnez "1 seule pièce disponible — MP pour réserver".',
+          },
+          {
+            keywords: ['eucalyptus', 'lavande', 'gypsophile', 'immortelle', 'matiere'],
+            format: 'Carrousel',
+            objective: 'Coulisses',
+            title: 'Zoom sur une fleur chouchou de l’atelier',
+            visualIdea: 'Macro sur la texture de l’immortelle ou de l’eucalyptus stabilisé, puis photo dans un bouquet.',
+            caption: 'Focus matière aujourd’hui : j’ai un faible pour cette variété qui apporte tout de suite du relief et de la douceur.\nSa tenue dans le temps est incroyable.',
+            hashtags: '#mabullefleurie #fleursstabilisees #botanique #fleurssechees #decointerieur',
+            algoTip: 'Partagez ce carrousel en Story juste après publication.',
+          },
+          {
+            keywords: ['pause', 'cafe', 'the', 'ambiance', 'douceur'],
+            format: 'Story',
+            objective: 'Qui suis-je',
+            title: 'Instant thé et fleurs à l’atelier',
+            visualIdea: 'Votre tasse posée à côté de vos ciseaux de fleuriste et quelques brins coupés.',
+            caption: 'Pause de mi-journée à l’atelier avant d’attaquer les créations de l’après-midi.\nBelle journée douce par ici ! ☕🌿',
+            hashtags: '#mabullefleurie #viedatelier #artisane #ardeche #slowlife',
+            algoTip: 'Les Stories spontanées créent du lien sans mise en scène.',
+          },
+          {
+            keywords: ['noel', 'fetes', 'hiver', 'centre de table'],
+            format: 'Carrousel',
+            objective: 'Produit',
+            title: 'Décoration de table naturelle et durable',
+            visualIdea: 'Centre de table fleuri avec bougie douce et touches naturelles sur nappe en lin.',
+            caption: 'Une table chaleureuse qui reste belle bien après le repas.\nNos compositions de saison mêlent feuillages stabilisés et fleurs séchées aux tons doux.',
+            hashtags: '#mabullefleurie #artdelatable #decodesaison #fleurssechees #ardeche #drome',
+            algoTip: 'Publiez en fin de journée (18h-20h).',
+          },
+          {
+            keywords: ['printemps', 'ete', 'lumiere', 'soleil', 'champetre'],
+            format: 'Reel',
+            objective: 'Produit',
+            title: 'Esprit champêtre en lumière dorée',
+            visualIdea: 'Filmez un bouquet tenu près d’une fenêtre en fin d’après-midi pour capturer les ombres douces sur le mur.',
+            caption: 'La lumière de fin de journée sur les épis séchés… rien de plus poétique.\nUn air de campagne doux à garder toute l’année dans le salon.',
+            hashtags: '#mabullefleurie #champetre #bouquetnaturel #fleurssechees #lumieredoree #ardeche',
+            algoTip: 'Les vidéos courtes de 5-7s sont souvent rejouées en boucle.',
+          },
+          {
+            keywords: ['faq', 'question', 'delai', 'livraison', 'remise'],
+            format: 'Story',
+            objective: 'Preuve sociale',
+            title: 'Comment commander une création ?',
+            visualIdea: 'Fond photo épuré de l’atelier avec 3 lignes claires : 1. Vos tons · 2. Je compose · 3. Retrait 07/26 ou envoi.',
+            caption: 'Petit rappel simple pour commander :\n1. Dites-moi vos couleurs en MP.\n2. Je vous envoie une photo de validation.\n3. Retrait gratuit vers Saint-Péray / Valence ou Colissimo soigné.',
+            hashtags: '#mabullefleurie #surmesure #commandeinsta #saintperay #valence #ardeche',
+            algoTip: 'Enregistrez cette Story à la Une "Commander".',
+          },
+          {
+            keywords: ['erreur', 'coulisses', 'realite', 'atelier', 'desordre'],
+            format: 'Story',
+            objective: 'Qui suis-je',
+            title: 'L’envers du décor (vraie table d’atelier)',
+            visualIdea: 'Photo authentique de la table couverte de tiges coupées après une grosse session de création.',
+            caption: 'Ce que vous ne voyez pas toujours derrière les jolies photos : l’état de la table après trois couronnes d’affilée !\nMais c’est dans ce joyeux bazar que naissent les plus belles idées.',
+            hashtags: '#mabullefleurie #enversdudecor #artisane #viedecreatrice #ardeche',
+            algoTip: 'L’authenticité génère beaucoup de réponses en message privé.',
+          },
+          {
+            keywords: ['merci', 'abonne', 'communaute', 'marche', 'rencontre'],
+            format: 'Reel',
+            objective: 'Preuve sociale',
+            title: 'Merci pour vos sourires et vos visites',
+            visualIdea: 'Séquence de 2-3 plans courts : un sourire, un bouquet emballé, le stand en fin de journée.',
+            caption: 'Merci à toutes les personnes croisées récemment et à vous qui suivez l’aventure ici.\nChaque échange et chaque partage fait grandir ce petit atelier artisanal.',
+            hashtags: '#mabullefleurie #merci #communaute #artisanatlocal #ardechedrome',
+            algoTip: 'Répondez rapidement aux premiers commentaires.',
+          },
+          {
+            keywords: ['duo', 'coffret', 'mere', 'fete', 'cadeau'],
+            format: 'Carrousel',
+            objective: 'Produit',
+            title: 'Duo bougie & mini-bouquet séché',
+            visualIdea: 'Slide 1 : Mise en scène du duo prêt à offrir. Slide 2 : Zoom sur les pétales et le ruban.',
+            caption: 'L’idée cadeau toute prête qui fait toujours plaisir : un petit bouquet lumineux accompagné d’une touche cocooning.\nParfait pour remercier ou faire plaisir simplement.',
+            hashtags: '#mabullefleurie #ideecadeau #coffretfleuri #fleurssechees #faitmainfrance',
+            algoTip: 'Ajoutez un appel à l’action clair : "Dites-moi en MP si vous voulez réserver".',
+          },
+          {
+            keywords: ['rangement', 'sechage', 'botte', 'suspension'],
+            format: 'Reel',
+            objective: 'Coulisses',
+            title: 'Le séchage naturel des bottes',
+            visualIdea: 'Plan lent vers le plafond ou le mur où sèchent les bottes tête en bas (5 secondes).',
+            caption: 'Patience et air sec : le secret pour conserver la finesse des pétales et la tenue des tiges sans artifice.\nChez Ma Bulle Fleurie, on prend le temps de la nature.',
+            hashtags: '#mabullefleurie #sechagefleurs #naturel #atelierfleurs #ardeche',
+            algoTip: 'Ajoutez un titre court sur la vidéo : "Pourquoi tête en bas ?".',
+          },
+          {
+            keywords: ['weekend', 'samedi', 'dimanche', 'salon', 'deco'],
+            format: 'Story',
+            objective: 'Produit',
+            title: 'Douceur du week-end à la maison',
+            visualIdea: 'Photo d’un bouquet posé sur une console ou table basse avec lumière naturelle.',
+            caption: 'Bon week-end à tous ! Rien de tel qu’une touche florale naturelle pour apaiser l’atmosphère de la maison.',
+            hashtags: '#mabullefleurie #weekenddoux #decodujour #fleurssechees #interieurcosy',
+            algoTip: 'Les Stories du dimanche matin ont un très bon taux de lecture complète.',
+          },
+          {
+            keywords: ['personnalise', 'lettre', 'initiale', 'bebe', 'chambre'],
+            format: 'Carrousel',
+            objective: 'Produit',
+            title: 'Couronne fleurie pour chambre d’enfant',
+            visualIdea: 'Slide 1 : Couronne aux tons doux (lin, vieux rose ou sauge). Slide 2 : Zoom sur les rubans.',
+            caption: 'Une création toute en tendresse imaginée pour décorer une chambre de bébé ou d’enfant.\nDes tons apaisants et durables qui accompagnent les années.',
+            hashtags: '#mabullefleurie #chambrebebe #couronneprenom #cadeaunaissance #fleurssechees #faitmain',
+            algoTip: 'Encouragez le partage en Story ("À envoyer à une future maman").',
+          },
+          {
+            keywords: ['marche', 'j-1', 'demain', 'horaires', 'stand'],
+            format: 'Story',
+            objective: 'Coulisses',
+            title: 'Rendez-vous demain sur place !',
+            visualIdea: 'Photo souriante avec une création phare + texte clair : Lieu, Horaires et "Venez me voir !".',
+            caption: 'C’est demain ! Je serai installée dès le matin avec toutes mes nouveautés en fleurs séchées.\nSi vous passez dans le coin, arrêtez-vous discuter fleurs quelques minutes !',
+            hashtags: '#mabullefleurie #demainmarche #rdvlocal #ardeche #drome #createurs',
+            algoTip: 'Ajoutez un sticker Compte à rebours.',
+          },
+        ];
+
+        function pickOfflineTemplate(query, recentThemes) {
+          const q = (query || '').toLowerCase();
+          let best = null;
+          let bestScore = -1;
+          for (const tpl of OFFLINE_TEMPLATES) {
+            let score = 0;
+            for (const kw of tpl.keywords) {
+              if (q.includes(kw)) score += 3;
+            }
+            if (q.includes(tpl.format.toLowerCase())) score += 2;
+            if (q.includes(tpl.objective.toLowerCase())) score += 2;
+            if (recentThemes.some((t) => t.toLowerCase().includes(tpl.title.toLowerCase()))) {
+              score -= 4;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              best = tpl;
+            }
+          }
+          if (best && bestScore > 0) return best;
+          const unused = OFFLINE_TEMPLATES.filter(
+            (tpl) => !recentThemes.some((t) => t.toLowerCase().includes(tpl.title.toLowerCase()))
+          );
+          const pool = unused.length ? unused : OFFLINE_TEMPLATES;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        /* ==========================================================================
+         * 5. MOTEUR IA HYBRIDE (GEMINI HYDROGEN PRIORITAIRE -> 2.5 FLASH -> OPENAI -> HORS-LIGNE)
+         * ========================================================================== */
+        const GEMINI_PRIORITY_MODELS = [
+          { id: 'gemini-4-hydrogen', label: 'Gemini Hydrogen' },
+          { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+        ];
+        const OPENAI_MODEL = 'gpt-4o-mini';
+
+        function buildSystemInstruction(brandDNA, publishedHistory, plannedPosts, markets) {
+          const last10 = publishedHistory.slice(0, 10);
+          const historySummary = last10.length
+            ? last10
+                .map(
+                  (p, i) =>
+                    `${i + 1}. [${p.publishedAt}] ${p.format} (${p.objective}) - "${p.theme}" -> Ressenti: ${p.feeling}${p.note ? ` (${p.note})` : ''}`
+                )
+                .join('\n')
+            : 'Aucun post publié enregistré pour le moment.';
+
+          const plannedSummary = plannedPosts.length
+            ? plannedPosts
+                .slice(0, 5)
+                .map((p) => `- ${p.date}: ${p.format} (${p.objective}) — ${p.title}`)
+                .join('\n')
+            : 'Aucun post planifié dans les prochains jours.';
+
+          const marketsSummary = markets.length
+            ? markets
+                .slice(0, 3)
+                .map((m) => `- ${m.eventDate}: ${m.name} à ${m.location} (${m.featuredProducts})`)
+                .join('\n')
+            : 'Aucun marché enregistré.';
+
+          return `Tu es le coach Instagram personnel et bienveillant de "Ma Bulle Fleurie" (@mabullefleurie).
+Tu parles en français, de manière chaleureuse, concrète, simple et sans jargon technique.
+
+=== ADN & DIAGNOSTIC DE LA PAGE ===
+${brandDNA}
+
+=== 10 DERNIERS POSTS PUBLIÉS & RESSENTIS ===
+${historySummary}
+
+=== PROCHAINS POSTS / MARCHÉS AU PLANNING ===
+${plannedSummary}
+${marketsSummary}
+
+=== RÈGLE DE FORMATAGE QUAND TU PROPOSES UN POST ===
+Chaque fois que tu proposes une idée de post, termine ta réponse par un bloc JSON structuré exactement entouré des balises [POST_CARD] et [/POST_CARD] :
+[POST_CARD]
+{
+  "format": "Reel",
+  "objective": "Coulisses",
+  "title": "Titre court du post",
+  "visualIdea": "Idée visuelle concrète simple à filmer ou photographier",
+  "caption": "Légende complète prête à copier-coller",
+  "hashtags": "#mabullefleurie #fleurssechees ...",
+  "algoTip": "Une astuce algorithme simple"
+}
+[/POST_CARD]
+Valeurs autorisées pour "format" : "Story", "Reel", "Carrousel".
+Valeurs autorisées pour "objective" : "Coulisses", "Produit", "Preuve sociale", "Qui suis-je".`;
+        }
+
+        function extractProposalFromText(raw) {
+          const match = raw.match(/\[POST_CARD\]([\s\S]*?)\[\/POST_CARD\]/i);
+          if (!match) return { cleanText: raw.trim(), proposal: null };
+          const cleanText = raw.replace(match[0], '').trim();
+          try {
+            const jsonText = match[1]
+              .trim()
+              .replace(/^```json\s*/i, '')
+              .replace(/```$/i, '')
+              .trim();
+            const parsed = JSON.parse(jsonText);
+            if (parsed && typeof parsed.caption === 'string' && typeof parsed.visualIdea === 'string') {
+              const validFormats = ['Story', 'Reel', 'Carrousel'];
+              const validObjectives = ['Coulisses', 'Produit', 'Preuve sociale', 'Qui suis-je'];
+              return {
+                cleanText: cleanText || 'Voici une proposition prête à publier pour Ma Bulle Fleurie :',
+                proposal: {
+                  format: validFormats.includes(parsed.format) ? parsed.format : 'Reel',
+                  objective: validObjectives.includes(parsed.objective)
+                    ? parsed.objective
+                    : 'Coulisses',
+                  title: (parsed.title || 'Idée de publication').trim(),
+                  visualIdea: parsed.visualIdea.trim(),
+                  caption: parsed.caption.trim(),
+                  hashtags: (parsed.hashtags || '#mabullefleurie #fleurssechees #ardeche').trim(),
+                  algoTip: (
+                    parsed.algoTip ||
+                    'Ajoutez la localisation locale (07/26) pour toucher vos clientes voisines.'
+                  ).trim(),
+                },
+              };
+            }
+          } catch {
+            // Repli texte brut
+          }
+          return { cleanText: raw.replace(/\[\/?POST_CARD\]/gi, '').trim(), proposal: null };
+        }
+
+        async function callGeminiModel(modelId, apiKey, systemInstruction, historyInRam, userMessage) {
+          const contents = [
+            ...historyInRam.slice(-8).map((m) => ({
+              role: m.role === 'assistant' ? 'model' : 'user',
+              parts: [{ text: m.text }],
+            })),
+            { role: 'user', parts: [{ text: userMessage }] },
+          ];
+
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+              modelId
+            )}:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents,
+              }),
+            }
+          );
+
+          if (!res.ok) {
+            const err = new Error(`Gemini HTTP ${res.status}`);
+            err.status = res.status;
+            throw err;
+          }
+
+          const data = await res.json();
+          const text = data && data.candidates && data.candidates[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Réponse Gemini vide.');
+          return text;
+        }
+
+        async function callOpenAI(apiKey, systemInstruction, historyInRam, userMessage) {
+          const messages = [
+            { role: 'system', content: systemInstruction },
+            ...historyInRam.slice(-8).map((m) => ({ role: m.role, content: m.text })),
+            { role: 'user', content: userMessage },
+          ];
+
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey.trim()}`,
+            },
+            body: JSON.stringify({ model: OPENAI_MODEL, messages, temperature: 0.75 }),
+          });
+
+          if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data && data.choices && data.choices[0]?.message?.content;
+          if (!text) throw new Error('Réponse OpenAI vide.');
+          return text;
+        }
+
+        function buildOfflineResponse(userMessage, publishedHistory, sourceLabel) {
+          const lower = (userMessage || '').toLowerCase();
+          if (lower.includes('bilan')) {
+            const count = publishedHistory.length;
+            if (count === 0) {
+              return {
+                replyText:
+                  'Vous n’avez pas encore enregistré de post publié dans votre journal. Dès que vous validerez vos posts, je pourrai analyser ce qui plaît le plus à votre communauté ! Voici déjà une idée simple pour démarrer :',
+                proposal: pickOfflineTemplate('atelier 2 min', []),
+                sourceLabel,
+              };
+            }
+            const tops = publishedHistory.filter((p) => p.feeling === 'Top').length;
+            const counts = publishedHistory.reduce((acc, p) => {
+              acc[p.format] = (acc[p.format] || 0) + 1;
+              return acc;
+            }, {});
+            const summary = Object.entries(counts)
+              .map(([k, v]) => `${v} ${k}`)
+              .join(', ');
+            return {
+              replyText: `Petit bilan sur vos ${count} publication(s) enregistrée(s) (${summary}) : ${tops} ressenti(s) « Top ». Voici une suggestion complémentaire adaptée à votre rythme :`,
+              proposal: pickOfflineTemplate(
+                counts.Reel ? 'bouquet' : 'atelier 2 min',
+                publishedHistory.slice(0, 6).map((p) => p.theme)
+              ),
+              sourceLabel,
+            };
+          }
+
+          return {
+            replyText: 'Voici une proposition tirée de votre bibliothèque atelier pour Ma Bulle Fleurie :',
+            proposal: pickOfflineTemplate(
+              userMessage,
+              publishedHistory.slice(0, 8).map((p) => p.theme)
+            ),
+            sourceLabel,
+          };
+        }
+
+        const AIService = {
+          async ask(ctx) {
+            const systemInstruction = buildSystemInstruction(
+              ctx.brandDNA,
+              ctx.publishedHistory,
+              ctx.plannedPosts,
+              ctx.markets
+            );
+
+            if (navigator.onLine === false) {
+              return buildOfflineResponse(
+                ctx.userMessage,
+                ctx.publishedHistory,
+                'Mode hors-ligne (trames atelier)'
+              );
+            }
+
+            if (ctx.settings.provider === 'gemini' && ctx.settings.geminiApiKey.trim()) {
+              for (const model of GEMINI_PRIORITY_MODELS) {
+                try {
+                  const raw = await callGeminiModel(
+                    model.id,
+                    ctx.settings.geminiApiKey,
+                    systemInstruction,
+                    ctx.historyInRam,
+                    ctx.userMessage
+                  );
+                  const extracted = extractProposalFromText(raw);
+                  return {
+                    replyText: extracted.cleanText,
+                    proposal: extracted.proposal,
+                    sourceLabel: model.label,
+                    activeGeminiModel: model.id,
+                  };
+                } catch (err) {
+                  if (err && (err.status === 404 || err.status === 400)) {
+                    continue;
+                  }
+                  return buildOfflineResponse(
+                    ctx.userMessage,
+                    ctx.publishedHistory,
+                    'Mode secours hors-ligne (réseau/clé)'
+                  );
+                }
+              }
+              return buildOfflineResponse(
+                ctx.userMessage,
+                ctx.publishedHistory,
+                'Mode secours hors-ligne (vérifiez la clé Gemini)'
+              );
+            }
+
+            if (ctx.settings.provider === 'openai' && ctx.settings.openaiApiKey.trim()) {
+              try {
+                const raw = await callOpenAI(
+                  ctx.settings.openaiApiKey,
+                  systemInstruction,
+                  ctx.historyInRam,
+                  ctx.userMessage
+                );
+                const extracted = extractProposalFromText(raw);
+                return {
+                  replyText: extracted.cleanText,
+                  proposal: extracted.proposal,
+                  sourceLabel: 'ChatGPT (gpt-4o-mini)',
+                };
+              } catch {
+                return buildOfflineResponse(
+                  ctx.userMessage,
+                  ctx.publishedHistory,
+                  'Mode secours hors-ligne (vérifiez la clé OpenAI)'
+                );
+              }
+            }
+
+            return buildOfflineResponse(
+              ctx.userMessage,
+              ctx.publishedHistory,
+              'Bibliothèque atelier (sans clé API)'
+            );
+          },
+
+          async testConnection(settings) {
+            if (settings.provider === 'gemini') {
+              if (!settings.geminiApiKey.trim()) {
+                return {
+                  ok: false,
+                  message: 'Veuillez coller votre clé API Google AI Studio avant de tester.',
+                };
+              }
+              for (const model of GEMINI_PRIORITY_MODELS) {
+                try {
+                  await callGeminiModel(
+                    model.id,
+                    settings.geminiApiKey,
+                    'Réponds uniquement par "OK".',
+                    [],
+                    'Test'
+                  );
+                  return {
+                    ok: true,
+                    activeModel: model.id,
+                    message:
+                      model.id === 'gemini-4-hydrogen'
+                        ? 'Connexion réussie avec Gemini Hydrogen (gemini-4-hydrogen) !'
+                        : 'Connexion réussie avec Gemini 2.5 Flash (repli automatique actif car Hydrogen n’est pas encore ouvert sur cette clé).',
+                  };
+                } catch (err) {
+                  if (err && (err.status === 404 || err.status === 400)) continue;
+                  return {
+                    ok: false,
+                    message: `Échec de connexion Gemini (${(err && err.status) || 'réseau'}). Vérifiez votre clé API.`,
+                  };
+                }
+              }
+              return { ok: false, message: 'Clé API Gemini invalide ou modèle indisponible.' };
+            }
+
+            if (!settings.openaiApiKey.trim()) {
+              return {
+                ok: false,
+                message: 'Veuillez coller votre clé API OpenAI avant de tester.',
+              };
+            }
+            try {
+              await callOpenAI(settings.openaiApiKey, 'Réponds "OK".', [], 'Test');
+              return {
+                ok: true,
+                activeModel: OPENAI_MODEL,
+                message: 'Connexion réussie avec ChatGPT (gpt-4o-mini) !',
+              };
+            } catch {
+              return { ok: false, message: 'Échec de connexion OpenAI. Vérifiez votre clé API.' };
+            }
+          },
+        };
+
+        /* ==========================================================================
+         * 6. PROMPT ADVISOR (SUGGESTION EN 1 CLIC MÉMOIRE + CALENDRIER)
+         * ========================================================================== */
+        function getCurrentSeasonLabel() {
+          const m = new Date().getMonth() + 1;
+          if (m === 12 || m <= 2) return 'd’hiver et de fin d’année';
+          if (m >= 3 && m <= 5) return 'de printemps';
+          if (m >= 6 && m <= 8) return 'd’été';
+          return 'd’automne';
+        }
+
+        function getDailySmartPrompt(plannedPosts, markets, publishedHistory) {
+          const today = getTodayISO();
+          const tomorrow = addDaysISO(today, 1);
+
+          const dueSoon = plannedPosts.find((p) => {
+            const diff = daysBetween(today, p.date);
+            return diff >= 0 && diff <= 2;
+          });
+
+          if (dueSoon) {
+            const diff = daysBetween(today, dueSoon.date);
+            const whenText =
+              diff === 0 ? 'prévu aujourd’hui' : diff === 1 ? 'prévu demain' : `dans ${diff} jours`;
+            const market = dueSoon.marketId
+              ? markets.find((m) => m.id === dueSoon.marketId)
+              : null;
+            const marketDetail = market ? ` pour ${market.name} (${market.location})` : '';
+            return {
+              badgeText: `Calendrier · ${dueSoon.format} ${whenText}`,
+              contextReason: `${dueSoon.title}${marketDetail}`,
+              targetDate: dueSoon.date,
+              promptText: `Prépare-moi un ${dueSoon.format} (${dueSoon.objective}) ${whenText}${marketDetail} autour de "${dueSoon.title}". Idée de base : "${dueSoon.visualIdea}". Rends la légende naturelle et prête à poster.`,
+            };
+          }
+
+          const upcomingMarket = markets.find((m) => {
+            const diff = daysBetween(today, m.eventDate);
+            return diff >= 0 && diff <= 10;
+          });
+
+          if (upcomingMarket) {
+            const diff = daysBetween(today, upcomingMarket.eventDate);
+            return {
+              badgeText: `Marché dans ${diff} jour${diff > 1 ? 's' : ''}`,
+              contextReason: `${upcomingMarket.name} · ${upcomingMarket.location}`,
+              targetDate: today,
+              promptText: `Je participe bientôt à "${upcomingMarket.name}" à ${upcomingMarket.location} (dans ${diff} jours) avec mes ${upcomingMarket.featuredProducts}. Crée-moi un Reel ou une Story de coulisses pour inviter les habitants du coin.`,
+            };
+          }
+
+          if (publishedHistory.length === 0) {
+            const season = getCurrentSeasonLabel();
+            return {
+              badgeText: 'Prêt en 1 clic · Idée du jour',
+              contextReason: 'Premier post court en atelier pour ancrer la visibilité locale 07/26',
+              targetDate: today,
+              promptText: `Crée-moi un Reel très simple de 6 secondes à filmer aujourd’hui dans mon atelier en Ardèche/Drôme : mes mains en train de préparer une création ${season} en fleurs séchées, avec une légende chaleureuse.`,
+            };
+          }
+
+          const recent = publishedHistory.slice(0, 10);
+          const hasRecentReel = recent.slice(0, 3).some((p) => p.format === 'Reel');
+          const hasRecentQui = recent.some((p) => p.objective === 'Qui suis-je');
+          const lastTop = recent.find((p) => p.feeling === 'Top');
+
+          if (!hasRecentReel) {
+            return {
+              badgeText: 'Mémoire · Format Reel conseillé',
+              contextReason: 'Aucun Reel parmi vos 3 derniers posts · Boost de portée locale',
+              targetDate: tomorrow,
+              promptText: `Mes derniers posts étaient surtout des ${recent[0].format}s. Propose-moi un Reel ultra-simple de 6 secondes à filmer en atelier aujourd’hui pour dynamiser la visibilité Ardèche/Drôme.`,
+            };
+          }
+
+          if (!hasRecentQui) {
+            return {
+              badgeText: 'Mémoire · Lien humain conseillé',
+              contextReason: 'Aucun post « Qui suis-je » récemment · Humaniser le compte',
+              targetDate: tomorrow,
+              promptText:
+                'Je n’ai pas parlé de moi récemment. Prépare-moi un Carrousel ou une Story « Qui suis-je » chaleureux montrant la créatrice derrière @mabullefleurie entre Guilherand-Granges, Saint-Péray et Valence.',
+            };
+          }
+
+          if (lastTop) {
+            return {
+              badgeText: 'Mémoire · Suite à votre post Top',
+              contextReason: `Votre ${lastTop.format} « ${lastTop.theme} » a obtenu Top`,
+              targetDate: tomorrow,
+              promptText: `Mon post récent "${lastTop.theme}" (${lastTop.format}) a très bien fonctionné ! Propose-moi une nouvelle variation fraîche et naturelle dans le même esprit.`,
+            };
+          }
+
+          const season = getCurrentSeasonLabel();
+          return {
+            badgeText: 'Mémoire + Saison · Idée prête',
+            contextReason: `Nouvelle création ${season} adaptée à votre rythme`,
+            targetDate: tomorrow,
+            promptText: `Propose-moi une nouvelle idée de post ${season} (format court et facile à photographier) pour mettre en avant mon savoir-faire en fleurs séchées.`,
+          };
+        }
+
+        /* ==========================================================================
+         * 7. GÉNÉRATEUR RÉTROPLANNING MARCHÉS (6 ÉTAPES J-7 À J+1)
+         * ========================================================================== */
+        function generateMarketRetroplanning(market) {
+          const locClean = (market.location || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]/g, '');
+          const locTag = locClean ? `#${locClean}` : '#ardechedrome';
+          const products =
+            (market.featuredProducts || '').trim() ||
+            'couronnes murales, cloches fleuries et bouquets séchés';
+          const baseTag = `#mabullefleurie #fleurssechees #marchedecreateurs ${locTag} #ardeche #drome #faitmain`;
+
+          const defs = [
+            {
+              offset: -7,
+              label: 'J-7',
+              format: 'Carrousel',
+              objective: 'Produit',
+              title: `Annonce · ${market.name}`,
+              visualIdea: `Slide 1 : Belle photo d'ensemble de vos ${products} avec texte "${market.name} — ${market.location}". Slide 2-3 : Gros plans sur 2 pièces phares.`,
+              caption: `Notez bien le rendez-vous ! Dans une semaine, je pose mes valises fleuries à ${market.location} pour ${market.name}.\n\nJ'y emmène mes dernières créations en fleurs séchées : ${products}.\nVenez choisir votre pièce coup de cœur en vrai !`,
+              algoTip: 'Taguez la ville et partagez le carrousel en Story avec le lieu.',
+            },
+            {
+              offset: -4,
+              label: 'J-4',
+              format: 'Story',
+              objective: 'Coulisses',
+              title: `Coulisses atelier · ${market.name}`,
+              visualIdea: `Photo ou courte vidéo de votre table d'atelier avec étiquettes kraft, caisses de transport et ${products}.`,
+              caption: `J-4 avant ${market.name} à ${market.location} ! À l'atelier, ça coupe, ça noue et ça prépare les caisses pour vous gâter ce week-end.`,
+              algoTip: 'Ajoutez un sticker Sondage ("Tons doux ou terracotta ?").',
+            },
+            {
+              offset: -2,
+              label: 'J-2',
+              format: 'Reel',
+              objective: 'Produit',
+              title: `Zoom création · ${market.name}`,
+              visualIdea: `Vidéo courte de 6 secondes en lumière naturelle sur une pièce phare parmi vos ${products}.`,
+              caption: `Aperçu d'une pièce unique qui sera disponible à ${market.location} pour ${market.name} !\nChaque brin est travaillé à la main pour garder sa douceur toute l'année.`,
+              algoTip: `Écrivez "À retrouver à ${market.location} dans 2 jours" sur les 2 premières secondes.`,
+            },
+            {
+              offset: -1,
+              label: 'J-1',
+              format: 'Story',
+              objective: 'Coulisses',
+              title: `Infos pratiques · Demain à ${market.location}`,
+              visualIdea: `Photo souriante en atelier avec une création + texte lisible : Lieu (${market.location}) et horaires.`,
+              caption: `C'est demain ! Retrouvez Ma Bulle Fleurie à ${market.name} (${market.location}). Passez discuter fleurs séchées sur place !`,
+              algoTip: 'Ajoutez un sticker Lieu et un Compte à rebours.',
+            },
+            {
+              offset: 0,
+              label: 'Jour J',
+              format: 'Story',
+              objective: 'Preuve sociale',
+              title: `En direct du stand · ${market.name}`,
+              visualIdea: `Tour rapide de votre stand installé le matin + selfie souriant derrière vos fleurs.`,
+              caption: `Le stand est prêt à ${market.location} pour ${market.name} ! Je vous accueille toute la journée avec mes ${products}. À tout de suite ! 🌿`,
+              algoTip: 'Mentionnez le compte organisateur du marché pour être repartagée.',
+            },
+            {
+              offset: 1,
+              label: 'J+1',
+              format: 'Story',
+              objective: 'Preuve sociale',
+              title: `Merci · Retour de ${market.name}`,
+              visualIdea: `Photo chaleureuse du stand ou d'un bouquet emballé avec un grand "Merci !".`,
+              caption: `Merci infiniment pour vos sourires et vos coups de cœur hier à ${market.name} (${market.location}) !\nSi vous avez manqué une pièce, ma messagerie reste ouverte par ici.`,
+              algoTip: 'Invitez les nouveaux visiteurs à s’abonner au compte.',
+            },
+          ];
+
+          return defs.map((step, idx) => ({
+            id: `mkt-${market.id}-step-${idx}`,
+            date: addDaysISO(market.eventDate, step.offset),
+            format: step.format,
+            objective: step.objective,
+            title: `${step.label} · ${step.title}`,
+            visualIdea: step.visualIdea,
+            caption: step.caption,
+            hashtags: baseTag,
+            algoTip: step.algoTip,
+            marketId: market.id,
+            marketStepLabel: step.label,
+            createdAt: new Date().toISOString(),
+          }));
+        }
+
+        /* ==========================================================================
+         * 8. ÉTAT APPLICATIF CENTRAL (CHAT EN RAM UNIQUEMENT)
+         * ========================================================================== */
+        const state = {
+          activeTab: 'coach', // Ouverture directe sur Coach IA
+          chatMessages: [], // 100 % éphémère en RAM
+          chatLoading: false,
+          chatInputDraft: '',
+          calendarPickerMsgId: null,
+          calendarPickerDate: addDaysISO(getTodayISO(), 1),
+          savedMsgIds: {},
+          calendarDoneMsgIds: {},
+
+          brandDNA: StorageService.loadBrandDNA(),
+          plannedPosts: StorageService.loadPlannedPosts(),
+          publishedHistory: StorageService.loadPublishedHistory(),
+          markets: StorageService.loadMarkets(),
+          aiSettings: StorageService.loadAISettings(),
+
+          selectedTodayId: null,
+          copiedField: null,
+
+          // PWA Install
+          deferredPrompt: null,
+          isInstalled:
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true,
+          isIOS: /iphone|ipad|ipod/i.test(window.navigator.userAgent),
+        };
+
+        const mainEl = document.getElementById('app-main');
+        const modalRoot = document.getElementById('modal-root');
+
+        /* ==========================================================================
+         * 9. RENDU DES VUES
+         * ========================================================================== */
+        function updateNavActiveState() {
+          document.querySelectorAll('[data-nav]').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-nav') === state.activeTab);
+          });
+        }
+
+        function setTab(tab) {
+          state.activeTab = tab;
+          updateNavActiveState();
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function renderCoachView() {
+          const suggestion = getDailySmartPrompt(
+            state.plannedPosts,
+            state.markets,
+            state.publishedHistory
+          );
+
+          let conversationHTML = '';
+          if (state.chatMessages.length === 0) {
+            conversationHTML = `
+              <div class="stack-lg">
+                <div class="stack-sm">
+                  <h1 class="page-title">Quel post créons-nous aujourd’hui ?</h1>
+                  <p class="subtitle">
+                    Votre coach connaît votre univers @mabullefleurie et prépare votre prochaine idée sur mesure.
+                  </p>
+                </div>
+
+                <section class="card" aria-label="Suggestion prête en 1 clic">
+                  <div class="meta-line">
+                    <span class="meta-sage">${escapeHTML(suggestion.badgeText)}</span>
+                    <span class="meta-sep" aria-hidden="true">·</span>
+                    <span class="meta-muted">${escapeHTML(suggestion.contextReason)}</span>
+                  </div>
+
+                  <div class="soft-box" style="margin-top: 12px;">
+                    « ${escapeHTML(suggestion.promptText)} »
+                  </div>
+
+                  <div class="btn-row" style="margin-top: 14px;">
+                    <button type="button" id="one-click-prompt-btn" class="btn btn-primary">
+                      <span>Générer ce post en 1 clic</span>
+                    </button>
+                    <button type="button" id="adjust-prompt-btn" class="btn btn-outline btn-sm">
+                      <span>Ajuster</span>
+                    </button>
+                  </div>
+                </section>
+              </div>
+            `;
+          } else {
+            const bubblesHTML = state.chatMessages
+              .map((msg) => {
+                if (msg.role === 'user') {
+                  return `
+                    <div class="bubble-user-wrap">
+                      <div class="bubble-user">${escapeHTML(msg.text)}</div>
+                    </div>
+                  `;
+                }
+
+                let proposalHTML = '';
+                if (msg.proposal) {
+                  const p = msg.proposal;
+                  const isCalOpen = state.calendarPickerMsgId === msg.id;
+                  const isSaved = !!state.savedMsgIds[msg.id];
+                  const isCalDone = !!state.calendarDoneMsgIds[msg.id];
+
+                  proposalHTML = `
+                    <div class="hairline-top stack-md">
+                      <div class="meta-line">
+                        <span class="meta-sage">${escapeHTML(p.format)}</span>
+                        <span class="meta-sep">·</span>
+                        <span class="meta-terra">${escapeHTML(p.objective)}</span>
+                        <span class="meta-sep">·</span>
+                        <strong style="color: var(--text-charcoal);">${escapeHTML(p.title)}</strong>
+                      </div>
+
+                      <div>
+                        <span class="field-label">Idée visuelle</span>
+                        <p style="font-size: 0.875rem; line-height: 1.55;">${escapeHTML(p.visualIdea)}</p>
+                      </div>
+
+                      <div class="soft-box">
+                        <span class="field-label">Légende proposée</span>
+                        <p style="white-space: pre-line;">${escapeHTML(p.caption)}</p>
+                      </div>
+
+                      <div>
+                        <span class="field-label">Hashtags</span>
+                        <p style="font-size: 0.78rem; line-height: 1.5; color: var(--primary-sage);">${escapeHTML(p.hashtags)}</p>
+                      </div>
+
+                      ${
+                        p.algoTip
+                          ? `<p style="font-size: 0.78rem; color: var(--text-muted);"><strong>Astuce :</strong> ${escapeHTML(p.algoTip)}</p>`
+                          : ''
+                      }
+
+                      <div class="btn-row">
+                        <button type="button" class="btn btn-sm btn-primary" data-cal-toggle="${escapeHTML(msg.id)}">
+                          ${isCalDone ? '✓ Fichier .ics prêt' : 'Ajouter au Calendrier iPhone'}
+                        </button>
+                        <button type="button" class="btn btn-sm btn-soft" data-save-today="${escapeHTML(msg.id)}">
+                          ${isSaved ? '✓ Voir dans Aujourd’hui' : 'Enregistrer dans Aujourd’hui'}
+                        </button>
+                      </div>
+
+                      ${
+                        isCalOpen
+                          ? `
+                        <div class="soft-box stack-sm">
+                          <span class="field-label">Choisir le jour (événement journée entière)</span>
+                          <div class="btn-row">
+                            <input type="date" id="cal-date-input-${escapeHTML(msg.id)}" class="input-control tabular-nums" style="flex:1;" value="${escapeHTML(state.calendarPickerDate)}" />
+                            <button type="button" class="btn btn-sm btn-terra" data-cal-export="${escapeHTML(msg.id)}">
+                              Créer le rappel .ics
+                            </button>
+                          </div>
+                        </div>
+                      `
+                          : ''
+                      }
+                    </div>
+                  `;
+                }
+
+                return `
+                  <div class="bubble-assistant">
+                    ${
+                      msg.sourceLabel
+                        ? `<div style="font-size: 0.72rem; color: var(--text-soft); margin-bottom: 6px;">Coach Ma Bulle Fleurie · ${escapeHTML(msg.sourceLabel)}</div>`
+                        : ''
+                    }
+                    <p style="font-size: 0.875rem; line-height: 1.55; white-space: pre-line;">${escapeHTML(msg.text)}</p>
+                    ${proposalHTML}
+                  </div>
+                `;
+              })
+              .join('');
+
+            conversationHTML = `
+              <div class="chat-header-bar">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">
+                  Discussion éphémère · Non enregistrée sur le téléphone
+                </span>
+                <button type="button" id="clear-chat-btn" class="btn btn-sm" style="color: var(--accent-terra);">
+                  Effacer
+                </button>
+              </div>
+              <div class="chat-feed">
+                ${bubblesHTML}
+                ${
+                  state.chatLoading
+                    ? `<div class="bubble-assistant" style="color: var(--text-muted); font-size: 0.875rem;">Votre coach prépare une idée pour Ma Bulle Fleurie…</div>`
+                    : ''
+                }
+              </div>
+            `;
+          }
+
+          const starters = [
+            {
+              label: 'J’ai 2 min en atelier',
+              prompt:
+                'J’ai 2 minutes en atelier devant ma table de création : propose-moi un Reel ultra court et facile à filmer tout de suite.',
+            },
+            {
+              label: 'Idée pour un bouquet en cours',
+              prompt:
+                'Je suis en train de composer un bouquet en fleurs séchées : donne-moi une idée visuelle et une légende poétique pour le mettre en valeur.',
+            },
+            {
+              label: 'Faire un post Qui suis-je',
+              prompt:
+                'Aide-moi à créer un post chaleureux « Qui suis-je » pour humaniser @mabullefleurie et parler de mon savoir-faire en Ardèche/Drôme.',
+            },
+            {
+              label: 'Bilan de mes derniers posts',
+              prompt:
+                'Fais-moi un bilan simple de mes derniers posts publiés et dis-moi quel type de contenu publier ensuite pour progresser.',
+            },
+          ];
+
+          const nextPost = state.plannedPosts[0];
+
+          mainEl.innerHTML = `
+            <div class="split-layout">
+              <div>
+                ${conversationHTML}
+
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-hairline);">
+                  <div class="starter-strip">
+                    ${starters
+                      .map(
+                        (s, idx) =>
+                          `<button type="button" class="starter-chip" data-starter-idx="${idx}">${escapeHTML(s.label)}</button>`
+                      )
+                      .join('')}
+                  </div>
+
+                  <form id="coach-form" class="composer-box">
+                    <textarea id="coach-input" class="composer-textarea" rows="2" placeholder="Décrivez un bouquet, une question, une envie…">${escapeHTML(state.chatInputDraft)}</textarea>
+                    <button type="submit" id="coach-send-btn" class="send-btn" aria-label="Envoyer au coach" ${state.chatLoading ? 'disabled' : ''}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <aside class="desktop-sidebar">
+                <div class="card stack-md">
+                  <h2 style="font-size: 1.05rem;">Mémoire active</h2>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);" class="list-divide">
+                    <div style="display:flex; justify-content:space-between; padding: 8px 0;">
+                      <span>Posts publiés</span>
+                      <strong class="tabular-nums" style="color:var(--text-charcoal);">${state.publishedHistory.length}</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding: 8px 0;">
+                      <span>Posts au planning</span>
+                      <strong class="tabular-nums" style="color:var(--text-charcoal);">${state.plannedPosts.length}</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding: 8px 0;">
+                      <span>Marchés suivis</span>
+                      <strong class="tabular-nums" style="color:var(--text-charcoal);">${state.markets.length}</strong>
+                    </div>
+                  </div>
+                  ${
+                    nextPost
+                      ? `
+                    <div class="hairline-top" style="font-size: 0.78rem;">
+                      <div style="color: var(--primary-sage); font-weight: 600;">Prochain post · ${escapeHTML(formatShortFrenchDate(nextPost.date))}</div>
+                      <div style="margin-top: 3px; font-weight: 500;">${escapeHTML(nextPost.title)}</div>
+                    </div>
+                  `
+                      : ''
+                  }
+                </div>
+              </aside>
+            </div>
+          `;
+
+          // Bind events Coach
+          const oneClickBtn = document.getElementById('one-click-prompt-btn');
+          if (oneClickBtn) {
+            oneClickBtn.addEventListener('click', () => sendCoachMessage(suggestion.promptText));
+          }
+          const adjustBtn = document.getElementById('adjust-prompt-btn');
+          if (adjustBtn) {
+            adjustBtn.addEventListener('click', () => {
+              state.chatInputDraft = suggestion.promptText;
+              const inp = document.getElementById('coach-input');
+              if (inp) {
+                inp.value = suggestion.promptText;
+                inp.focus();
+              }
+            });
+          }
+
+          const clearBtn = document.getElementById('clear-chat-btn');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              state.chatMessages = [];
+              state.calendarPickerMsgId = null;
+              state.savedMsgIds = {};
+              state.calendarDoneMsgIds = {};
+              render();
+            });
+          }
+
+          document.querySelectorAll('[data-starter-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-starter-idx'));
+              if (starters[idx]) sendCoachMessage(starters[idx].prompt);
+            });
+          });
+
+          document.querySelectorAll('[data-cal-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-cal-toggle');
+              state.calendarPickerDate = suggestion.targetDate || addDaysISO(getTodayISO(), 1);
+              state.calendarPickerMsgId = state.calendarPickerMsgId === id ? null : id;
+              render();
+            });
+          });
+
+          document.querySelectorAll('[data-cal-export]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-cal-export');
+              const msg = state.chatMessages.find((m) => m.id === id);
+              if (!msg || !msg.proposal) return;
+              const inputDate = document.getElementById(`cal-date-input-${id}`);
+              const chosenDate = (inputDate && inputDate.value) || state.calendarPickerDate;
+              exportToCalendar({
+                title: `[Insta · ${msg.proposal.format}] ${msg.proposal.title}`,
+                date: chosenDate,
+                visualIdea: msg.proposal.visualIdea,
+                caption: msg.proposal.caption,
+                hashtags: msg.proposal.hashtags,
+                algoTip: msg.proposal.algoTip,
+              });
+              state.calendarDoneMsgIds[id] = true;
+              state.calendarPickerMsgId = null;
+              render();
+            });
+          });
+
+          document.querySelectorAll('[data-save-today]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-save-today');
+              if (state.savedMsgIds[id]) {
+                setTab('today');
+                return;
+              }
+              const msg = state.chatMessages.find((m) => m.id === id);
+              if (!msg || !msg.proposal) return;
+              const newPost = {
+                id: `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                date: suggestion.targetDate || getTodayISO(),
+                format: msg.proposal.format,
+                objective: msg.proposal.objective,
+                title: msg.proposal.title,
+                visualIdea: msg.proposal.visualIdea,
+                caption: msg.proposal.caption,
+                hashtags: msg.proposal.hashtags,
+                algoTip: msg.proposal.algoTip,
+                createdAt: new Date().toISOString(),
+              };
+              state.plannedPosts = [...state.plannedPosts, newPost].sort((a, b) =>
+                a.date.localeCompare(b.date)
+              );
+              StorageService.savePlannedPosts(state.plannedPosts);
+              state.savedMsgIds[id] = true;
+              render();
+            });
+          });
+
+          const form = document.getElementById('coach-form');
+          const textarea = document.getElementById('coach-input');
+          if (textarea) {
+            textarea.addEventListener('input', () => {
+              state.chatInputDraft = textarea.value;
+            });
+            textarea.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendCoachMessage(textarea.value);
+              }
+            });
+          }
+          if (form) {
+            form.addEventListener('submit', (e) => {
+              e.preventDefault();
+              if (textarea) sendCoachMessage(textarea.value);
+            });
+          }
+        }
+
+        async function sendCoachMessage(rawText) {
+          const text = (rawText || '').trim();
+          if (!text || state.chatLoading) return;
+
+          const historyForContext = state.chatMessages.map((m) => ({
+            role: m.role,
+            text: m.text,
+          }));
+
+          state.chatMessages.push({
+            id: `u-${Date.now()}`,
+            role: 'user',
+            text,
+            timestamp: Date.now(),
+          });
+          state.chatInputDraft = '';
+          state.chatLoading = true;
+          render();
+
+          try {
+            const res = await AIService.ask({
+              userMessage: text,
+              historyInRam: historyForContext,
+              brandDNA: state.brandDNA,
+              publishedHistory: state.publishedHistory,
+              plannedPosts: state.plannedPosts,
+              markets: state.markets,
+              settings: state.aiSettings,
+            });
+
+            if (
+              res.activeGeminiModel &&
+              state.aiSettings.lastActiveGeminiModel !== res.activeGeminiModel
+            ) {
+              state.aiSettings.lastActiveGeminiModel = res.activeGeminiModel;
+              StorageService.saveAISettings(state.aiSettings);
+            }
+
+            state.chatMessages.push({
+              id: `a-${Date.now()}`,
+              role: 'assistant',
+              text: res.replyText,
+              proposal: res.proposal,
+              sourceLabel: res.sourceLabel,
+              timestamp: Date.now(),
+            });
+          } finally {
+            state.chatLoading = false;
+            render();
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+          }
+        }
+
+        /* ==========================================================================
+         * 10. VUE "AUJOURD'HUI" + POST LIBRE + HISTORIQUE
+         * ========================================================================== */
+        function renderTodayView() {
+          const activePost =
+            state.plannedPosts.find((p) => p.id === state.selectedTodayId) ||
+            state.plannedPosts[0] ||
+            null;
+
+          let bodyHTML = '';
+          if (!activePost) {
+            bodyHTML = `
+              <section class="card stack-md">
+                <h2 style="font-size: 1.3rem;">Aucune publication planifiée pour l’instant</h2>
+                <p class="subtitle">
+                  Créez votre premier post en un clic avec le Coach IA, générez le rétroplanning d’un marché ou notez un post déjà publié sur Instagram.
+                </p>
+                <div class="btn-row">
+                  <button type="button" id="today-go-coach" class="btn btn-primary">Créer avec le Coach IA</button>
+                  <button type="button" id="today-go-markets" class="btn btn-soft">Préparer un marché</button>
+                </div>
+              </section>
+            `;
+          } else {
+            const isToday = activePost.date === getTodayISO();
+            const dateDisplay = isToday ? 'Aujourd’hui' : formatShortFrenchDate(activePost.date);
+
+            const queueHTML =
+              state.plannedPosts.length > 1
+                ? `
+              <aside class="card stack-sm">
+                <h3 style="font-size: 1.02rem;">À suivre au planning (${state.plannedPosts.length})</h3>
+                <div class="list-divide">
+                  ${state.plannedPosts
+                    .map((p) => {
+                      const current = p.id === activePost.id;
+                      return `
+                        <button type="button" class="queue-item" data-select-planned="${escapeHTML(p.id)}" style="opacity:${current ? '1' : '0.72'}">
+                          <div style="display:flex; justify-content:space-between; font-size:0.75rem;">
+                            <span class="meta-sage tabular-nums">${escapeHTML(formatShortFrenchDate(p.date))} · ${escapeHTML(p.format)}</span>
+                            ${current ? '<span class="meta-terra">Affiché</span>' : ''}
+                          </div>
+                          <div class="truncate" style="font-size:0.875rem; font-weight:600; margin-top:2px;">${escapeHTML(p.title)}</div>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </aside>
+            `
+                : '';
+
+            bodyHTML = `
+              <div class="${state.plannedPosts.length > 1 ? 'split-layout' : ''}">
+                <article class="card">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                    <div class="stack-sm">
+                      <div class="meta-line">
+                        <span class="meta-sage">${escapeHTML(activePost.format)}</span>
+                        <span class="meta-sep">·</span>
+                        <span class="meta-terra">${escapeHTML(activePost.objective)}</span>
+                        <span class="meta-sep">·</span>
+                        <span class="meta-muted tabular-nums">${escapeHTML(dateDisplay)}</span>
+                      </div>
+                      <h2 style="font-size: 1.35rem;">${escapeHTML(activePost.title)}</h2>
+                    </div>
+                    <button type="button" id="delete-planned-btn" class="icon-btn" aria-label="Retirer du planning" title="Retirer">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="hairline-top">
+                    <span class="field-label">Idée visuelle concrète</span>
+                    <p style="font-size: 0.875rem; line-height: 1.55;">${escapeHTML(activePost.visualIdea)}</p>
+                  </div>
+
+                  <div class="hairline-top stack-sm">
+                    <label for="today-caption-input" class="field-label">Légende (modifiable directement)</label>
+                    <textarea id="today-caption-input" class="textarea-control" rows="5">${escapeHTML(activePost.caption)}</textarea>
+                    <div>
+                      <button type="button" id="copy-caption-btn" class="btn btn-primary">
+                        ${state.copiedField === 'caption' ? '✓ Copié !' : 'Copier le texte'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="hairline-top stack-sm">
+                    <span class="field-label">Hashtags</span>
+                    <p style="font-size: 0.78rem; line-height: 1.55; color: var(--primary-sage); user-select: all;">${escapeHTML(activePost.hashtags)}</p>
+                    <div>
+                      <button type="button" id="copy-hashtags-btn" class="btn btn-sm btn-soft">
+                        ${state.copiedField === 'hashtags' ? '✓ Hashtags copiés !' : 'Copier les hashtags'}
+                      </button>
+                    </div>
+                  </div>
+
+                  ${
+                    activePost.algoTip
+                      ? `
+                    <div class="hairline-top" style="font-size: 0.78rem; line-height: 1.5; color: var(--text-muted);">
+                      <strong style="color: var(--accent-terra);">Astuce algo du jour :</strong> ${escapeHTML(activePost.algoTip)}
+                    </div>
+                  `
+                      : ''
+                  }
+
+                  <div class="hairline-top btn-row">
+                    <button type="button" id="today-export-ics-btn" class="btn btn-outline" style="flex:1;">
+                      Ajouter au Calendrier
+                    </button>
+                    <button type="button" id="mark-published-btn" class="btn btn-terra" style="flex:1;">
+                      Marquer comme publié ✓
+                    </button>
+                  </div>
+                </article>
+                ${queueHTML}
+              </div>
+            `;
+          }
+
+          mainEl.innerHTML = `
+            <div class="stack-lg">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <h1 class="page-title">Aujourd’hui</h1>
+                  <p class="subtitle">Votre publication du jour et votre journal d’activité</p>
+                </div>
+                <button type="button" id="open-history-btn" class="btn btn-sm btn-outline">
+                  <span>Voir mes posts publiés</span>
+                  <span class="tabular-nums" style="color:var(--primary-sage); font-weight:600;">(${state.publishedHistory.length})</span>
+                </button>
+              </div>
+
+              ${bodyHTML}
+
+              <div>
+                <button type="button" id="open-free-post-btn" class="btn btn-dashed">
+                  + J’ai publié un post libre sur Insta
+                </button>
+              </div>
+            </div>
+          `;
+
+          // Bind events Today
+          document.getElementById('today-go-coach')?.addEventListener('click', () => setTab('coach'));
+          document.getElementById('today-go-markets')?.addEventListener('click', () => setTab('markets'));
+          document.getElementById('open-history-btn')?.addEventListener('click', openHistoryModal);
+          document.getElementById('open-free-post-btn')?.addEventListener('click', openFreePostModal);
+
+          if (activePost) {
+            const captionEl = document.getElementById('today-caption-input');
+            captionEl?.addEventListener('input', () => {
+              activePost.caption = captionEl.value;
+              StorageService.savePlannedPosts(state.plannedPosts);
+            });
+
+            document.getElementById('copy-caption-btn')?.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(activePost.caption);
+                state.copiedField = 'caption';
+                render();
+                setTimeout(() => {
+                  if (state.copiedField === 'caption') {
+                    state.copiedField = null;
+                    render();
+                  }
+                }, 1800);
+              } catch {}
+            });
+
+            document.getElementById('copy-hashtags-btn')?.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(activePost.hashtags);
+                state.copiedField = 'hashtags';
+                render();
+                setTimeout(() => {
+                  if (state.copiedField === 'hashtags') {
+                    state.copiedField = null;
+                    render();
+                  }
+                }, 1800);
+              } catch {}
+            });
+
+            document.getElementById('today-export-ics-btn')?.addEventListener('click', () => {
+              exportToCalendar({
+                title: `[Insta · ${activePost.format}] ${activePost.title}`,
+                date: activePost.date,
+                visualIdea: activePost.visualIdea,
+                caption: activePost.caption,
+                hashtags: activePost.hashtags,
+                algoTip: activePost.algoTip,
+              });
+            });
+
+            document.getElementById('delete-planned-btn')?.addEventListener('click', () => {
+              state.plannedPosts = state.plannedPosts.filter((p) => p.id !== activePost.id);
+              StorageService.savePlannedPosts(state.plannedPosts);
+              state.selectedTodayId = null;
+              render();
+            });
+
+            document.getElementById('mark-published-btn')?.addEventListener('click', () => {
+              openPublishRatingModal(activePost);
+            });
+
+            document.querySelectorAll('[data-select-planned]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                state.selectedTodayId = btn.getAttribute('data-select-planned');
+                render();
+              });
+            });
+          }
+        }
+
+        /* ==========================================================================
+         * 11. VUE "MARCHÉS" (RÉTROPLANNING J-7 À J+1)
+         * ========================================================================== */
+        function renderMarketsView() {
+          const marketsHTML =
+            state.markets.length === 0
+              ? `
+            <div class="card stack-sm">
+              <h2 style="font-size: 1.15rem;">Aucun marché programmé</h2>
+              <p class="subtitle">
+                Ajoutez votre prochain marché de créateurs en Ardèche ou Drôme : l’application générera automatiquement 6 étapes clés (J-7 à J+1) et un fichier calendrier unique.
+              </p>
+            </div>
+          `
+              : state.markets
+                  .map((market) => {
+                    const steps = state.plannedPosts.filter((p) => p.marketId === market.id);
+                    return `
+                  <section class="card stack-md">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                      <div class="stack-sm">
+                        <div class="meta-line">
+                          <span class="meta-sage">${escapeHTML(market.location)}</span>
+                          <span class="meta-sep">·</span>
+                          <span class="meta-sage tabular-nums">${escapeHTML(formatShortFrenchDate(market.eventDate))}</span>
+                        </div>
+                        <h3 style="font-size: 1.15rem;">${escapeHTML(market.name)}</h3>
+                        <p style="font-size: 0.78rem; color: var(--text-muted);">${escapeHTML(market.featuredProducts)}</p>
+                      </div>
+                      <button type="button" class="icon-btn" data-delete-market="${escapeHTML(market.id)}" aria-label="Supprimer le marché">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        </svg>
+                      </button>
+                    </div>
+
+                    ${
+                      steps.length
+                        ? `
+                      <div class="btn-row">
+                        <button type="button" class="btn btn-sm btn-terra" data-export-all-market="${escapeHTML(market.id)}">
+                          Exporter les ${steps.length} étapes (.ics unique)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-soft" data-go-today-market>
+                          Voir dans Aujourd’hui
+                        </button>
+                      </div>
+                      <div class="hairline-top list-divide">
+                        ${steps
+                          .map(
+                            (step) => `
+                          <div class="step-row">
+                            <div style="min-width:0;">
+                              <div class="meta-sage tabular-nums" style="font-size:0.74rem; font-weight:600;">
+                                ${escapeHTML(formatShortFrenchDate(step.date))} · ${escapeHTML(step.format)} · ${escapeHTML(step.objective)}
+                              </div>
+                              <div class="truncate" style="font-size:0.875rem; font-weight:500; margin-top:2px;">
+                                ${escapeHTML(step.title)}
+                              </div>
+                            </div>
+                            <button type="button" class="icon-btn" style="color:var(--primary-sage);" data-export-step="${escapeHTML(step.id)}" aria-label="Exporter vers calendrier">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                <line x1="12" y1="14" x2="12" y2="18"></line>
+                                <line x1="10" y1="16" x2="14" y2="16"></line>
+                              </svg>
+                            </button>
+                          </div>
+                        `
+                          )
+                          .join('')}
+                      </div>
+                    `
+                        : ''
+                    }
+                  </section>
+                `;
+                  })
+                  .join('');
+
+          mainEl.innerHTML = `
+            <div class="stack-lg">
+              <div>
+                <h1 class="page-title">Marchés &amp; Événements</h1>
+                <p class="subtitle">Créez un rétroplanning complet de J-7 à J+1 en 4 champs</p>
+              </div>
+
+              <div class="split-layout markets-split">
+                <form id="market-form" class="card stack-md">
+                  <h2 style="font-size: 1.15rem;">Nouveau marché local</h2>
+                  <div>
+                    <label for="mkt-name" class="field-label">Nom de l’événement *</label>
+                    <input id="mkt-name" type="text" required class="input-control" placeholder="Ex : Marché des Créateurs" />
+                  </div>
+                  <div>
+                    <label for="mkt-loc" class="field-label">Ville / Lieu *</label>
+                    <input id="mkt-loc" type="text" required class="input-control" placeholder="Ex : Saint-Péray · Place de la Mairie" />
+                  </div>
+                  <div>
+                    <label for="mkt-date" class="field-label">Date de l’événement *</label>
+                    <input id="mkt-date" type="date" required class="input-control tabular-nums" value="${escapeHTML(getTodayISO())}" />
+                  </div>
+                  <div>
+                    <label for="mkt-prod" class="field-label">Produits phares sur le stand</label>
+                    <input id="mkt-prod" type="text" class="input-control" placeholder="Ex : Cloches fleuries, couronnes, mini-bouquets" />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block">+ Générer les 6 étapes</button>
+                </form>
+
+                <div class="stack-md">
+                  ${marketsHTML}
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('market-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('mkt-name').value.trim();
+            const location = document.getElementById('mkt-loc').value.trim();
+            const eventDate = document.getElementById('mkt-date').value;
+            const featuredProducts =
+              document.getElementById('mkt-prod').value.trim() ||
+              'Couronnes murales, cloches fleuries et bouquets séchés';
+            if (!name || !location || !eventDate) return;
+
+            const newMarket = {
+              id: `m-${Date.now()}`,
+              name,
+              location,
+              eventDate,
+              featuredProducts,
+              createdAt: new Date().toISOString(),
+            };
+            const steps = generateMarketRetroplanning(newMarket);
+            state.markets = [...state.markets, newMarket].sort((a, b) =>
+              a.eventDate.localeCompare(b.eventDate)
+            );
+            state.plannedPosts = [...state.plannedPosts, ...steps].sort((a, b) =>
+              a.date.localeCompare(b.date)
+            );
+            StorageService.saveMarkets(state.markets);
+            StorageService.savePlannedPosts(state.plannedPosts);
+            render();
+          });
+
+          document.querySelectorAll('[data-delete-market]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-delete-market');
+              state.markets = state.markets.filter((m) => m.id !== id);
+              state.plannedPosts = state.plannedPosts.filter((p) => p.marketId !== id);
+              StorageService.saveMarkets(state.markets);
+              StorageService.savePlannedPosts(state.plannedPosts);
+              render();
+            });
+          });
+
+          document.querySelectorAll('[data-export-all-market]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-export-all-market');
+              const market = state.markets.find((m) => m.id === id);
+              const steps = state.plannedPosts.filter((p) => p.marketId === id);
+              if (!market || !steps.length) return;
+              const slug = market.name
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
+              exportMultipleToCalendar(
+                steps.map((s) => ({
+                  title: `[${market.name}] ${s.title}`,
+                  date: s.date,
+                  visualIdea: s.visualIdea,
+                  caption: s.caption,
+                  hashtags: s.hashtags,
+                  algoTip: s.algoTip,
+                })),
+                `retroplanning-${slug || 'marche'}.ics`
+              );
+            });
+          });
+
+          document.querySelectorAll('[data-export-step]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const stepId = btn.getAttribute('data-export-step');
+              const step = state.plannedPosts.find((p) => p.id === stepId);
+              if (!step) return;
+              const market = state.markets.find((m) => m.id === step.marketId);
+              exportToCalendar({
+                title: `[${market ? market.name : 'Marché'}] ${step.title}`,
+                date: step.date,
+                visualIdea: step.visualIdea,
+                caption: step.caption,
+                hashtags: step.hashtags,
+                algoTip: step.algoTip,
+              });
+            });
+          });
+
+          document.querySelectorAll('[data-go-today-market]').forEach((btn) => {
+            btn.addEventListener('click', () => setTab('today'));
+          });
+        }
+
+        /* ==========================================================================
+         * 12. MODALES (RESSENTI, POST LIBRE, HISTORIQUE, RÉGLAGES, GUIDE iOS)
+         * ========================================================================== */
+        function closeModal() {
+          modalRoot.innerHTML = '';
+        }
+
+        function openPublishRatingModal(post) {
+          let chosenFeeling = 'Bien';
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="modal-bg">
+              <div class="modal-card stack-md">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <h3 style="font-size:1.15rem;">Bravo ! Comment s’est passé ce post ?</h3>
+                  <button type="button" id="close-modal-btn" class="icon-btn" style="margin:-8px -8px 0 0;" aria-label="Fermer">✕</button>
+                </div>
+                <div class="choice-grid-3">
+                  <button type="button" class="choice-btn" data-feeling="Moyen"><span style="font-size:1.2rem;">😐</span><span>Moyen</span></button>
+                  <button type="button" class="choice-btn is-selected" data-feeling="Bien"><span style="font-size:1.2rem;">🙂</span><span>Bien</span></button>
+                  <button type="button" class="choice-btn" data-feeling="Top"><span style="font-size:1.2rem;">🤩</span><span>Top</span></button>
+                </div>
+                <div>
+                  <label for="pub-note-input" class="field-label">Note rapide (optionnel)</label>
+                  <input id="pub-note-input" type="text" class="input-control" placeholder="Ex : Beaucoup de DM sur la couronne lin" />
+                </div>
+                <button type="button" id="confirm-publish-btn" class="btn btn-primary btn-block">
+                  Enregistrer dans mon historique
+                </button>
+              </div>
+            </div>
+          `;
+          document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+          document.getElementById('modal-bg').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-bg') closeModal();
+          });
+          document.querySelectorAll('[data-feeling]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              chosenFeeling = btn.getAttribute('data-feeling');
+              document
+                .querySelectorAll('[data-feeling]')
+                .forEach((b) => b.classList.toggle('is-selected', b === btn));
+            });
+          });
+          document.getElementById('confirm-publish-btn').addEventListener('click', () => {
+            const note = document.getElementById('pub-note-input').value.trim();
+            const entry = {
+              id: `pub-${Date.now()}`,
+              publishedAt: getTodayISO(),
+              format: post.format,
+              objective: post.objective,
+              theme: post.title,
+              caption: post.caption,
+              hashtags: post.hashtags,
+              feeling: chosenFeeling,
+              note: note || undefined,
+            };
+            state.publishedHistory = [entry, ...state.publishedHistory];
+            state.plannedPosts = state.plannedPosts.filter((p) => p.id !== post.id);
+            state.selectedTodayId = null;
+            StorageService.savePublishedHistory(state.publishedHistory);
+            StorageService.savePlannedPosts(state.plannedPosts);
+            closeModal();
+            render();
+          });
+        }
+
+        function openFreePostModal() {
+          let fmt = 'Story';
+          let obj = 'Coulisses';
+          let feel = 'Bien';
+
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="modal-bg">
+              <form id="free-post-form" class="modal-card stack-md">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <h3 style="font-size:1.15rem;">Déclarer un post spontané</h3>
+                  <button type="button" id="close-modal-btn" class="icon-btn" style="margin:-8px -8px 0 0;" aria-label="Fermer">✕</button>
+                </div>
+
+                <div>
+                  <span class="field-label">Format</span>
+                  <div class="choice-grid-3">
+                    ${['Story', 'Reel', 'Carrousel']
+                      .map(
+                        (f) =>
+                          `<button type="button" class="choice-btn ${f === fmt ? 'is-selected-solid' : ''}" data-free-fmt="${f}">${f}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <span class="field-label">Objectif</span>
+                  <div class="choice-grid-2">
+                    ${['Coulisses', 'Produit', 'Preuve sociale', 'Qui suis-je']
+                      .map(
+                        (o) =>
+                          `<button type="button" class="choice-btn ${o === obj ? 'is-selected' : ''}" data-free-obj="${o}">${o}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label for="free-theme-input" class="field-label">Thème ou création montrée *</label>
+                  <input id="free-theme-input" type="text" required class="input-control" placeholder="Ex : Bouquet terracotta pour une cliente" />
+                </div>
+
+                <div>
+                  <label for="free-caption-input" class="field-label">Légende publiée (optionnel)</label>
+                  <textarea id="free-caption-input" rows="2" class="textarea-control" placeholder="Collez ou résumez votre légende"></textarea>
+                </div>
+
+                <div>
+                  <span class="field-label">Ressenti</span>
+                  <div class="choice-grid-3">
+                    ${[
+                      { v: 'Moyen', e: '😐' },
+                      { v: 'Bien', e: '🙂' },
+                      { v: 'Top', e: '🤩' },
+                    ]
+                      .map(
+                        (x) =>
+                          `<button type="button" class="choice-btn ${x.v === feel ? 'is-selected' : ''}" data-free-feel="${x.v}">${x.e} ${x.v}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label for="free-note-input" class="field-label">Note rapide (optionnel)</label>
+                  <input id="free-note-input" type="text" class="input-control" placeholder="Ex : Bon retour en Story" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Enregistrer dans la mémoire</button>
+              </form>
+            </div>
+          `;
+
+          document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+          document.getElementById('modal-bg').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-bg') closeModal();
+          });
+
+          document.querySelectorAll('[data-free-fmt]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              fmt = btn.getAttribute('data-free-fmt');
+              document
+                .querySelectorAll('[data-free-fmt]')
+                .forEach((b) => b.classList.toggle('is-selected-solid', b === btn));
+            });
+          });
+          document.querySelectorAll('[data-free-obj]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              obj = btn.getAttribute('data-free-obj');
+              document
+                .querySelectorAll('[data-free-obj]')
+                .forEach((b) => b.classList.toggle('is-selected', b === btn));
+            });
+          });
+          document.querySelectorAll('[data-free-feel]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              feel = btn.getAttribute('data-free-feel');
+              document
+                .querySelectorAll('[data-free-feel]')
+                .forEach((b) => b.classList.toggle('is-selected', b === btn));
+            });
+          });
+
+          document.getElementById('free-post-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const theme = document.getElementById('free-theme-input').value.trim();
+            if (!theme) return;
+            const caption = document.getElementById('free-caption-input').value.trim() || theme;
+            const note = document.getElementById('free-note-input').value.trim();
+            state.publishedHistory = [
+              {
+                id: `free-${Date.now()}`,
+                publishedAt: getTodayISO(),
+                format: fmt,
+                objective: obj,
+                theme,
+                caption,
+                feeling: feel,
+                note: note || undefined,
+              },
+              ...state.publishedHistory,
+            ];
+            StorageService.savePublishedHistory(state.publishedHistory);
+            closeModal();
+            render();
+          });
+        }
+
+        function openHistoryModal() {
+          const itemsHTML =
+            state.publishedHistory.length === 0
+              ? `<div class="card" style="text-align:center; color:var(--text-muted); font-size:0.875rem;">Aucun post validé pour le moment. Dès que vous marquerez un post comme publié, il apparaîtra ici.</div>`
+              : state.publishedHistory
+                  .map((item) => {
+                    const emoji =
+                      item.feeling === 'Top' ? '🤩' : item.feeling === 'Bien' ? '🙂' : '😐';
+                    return `
+                  <div class="card stack-sm" style="padding:16px;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.75rem;">
+                      <span class="meta-sage tabular-nums">${escapeHTML(formatShortFrenchDate(item.publishedAt))} · ${escapeHTML(item.format)} · ${escapeHTML(item.objective)}</span>
+                      <span style="font-weight:600;">${emoji} ${escapeHTML(item.feeling)}</span>
+                    </div>
+                    <div style="font-size:0.9rem; font-weight:600;">${escapeHTML(item.theme)}</div>
+                    <p style="font-size:0.78rem; line-height:1.5; color:var(--text-muted);">${escapeHTML(item.caption)}</p>
+                    ${
+                      item.note
+                        ? `<p style="font-size:0.75rem; font-style:italic; color:var(--accent-terra);">${escapeHTML(item.note)}</p>`
+                        : ''
+                    }
+                    <div style="padding-top:4px;">
+                      <button type="button" class="btn btn-sm btn-soft" data-reuse-id="${escapeHTML(item.id)}">
+                        Réutiliser cette idée
+                      </button>
+                    </div>
+                  </div>
+                `;
+                  })
+                  .join('');
+
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="modal-bg">
+              <div class="modal-sheet">
+                <div class="modal-head">
+                  <div>
+                    <h3 style="font-size:1.1rem;">Mes posts publiés</h3>
+                    <p style="font-size:0.74rem; color:var(--text-muted);">Les 10 derniers servent de mémoire au Coach IA</p>
+                  </div>
+                  <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Fermer">✕</button>
+                </div>
+                <div class="modal-body">
+                  ${itemsHTML}
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+          document.getElementById('modal-bg').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-bg') closeModal();
+          });
+
+          document.querySelectorAll('[data-reuse-id]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-reuse-id');
+              const item = state.publishedHistory.find((x) => x.id === id);
+              if (!item) return;
+              const reused = {
+                id: `reuse-${Date.now()}`,
+                date: getTodayISO(),
+                format: item.format,
+                objective: item.objective,
+                title: `${item.theme} (nouvelle version)`,
+                visualIdea:
+                  'Reprendre le cadrage de votre publication précédente avec une nouvelle lumière.',
+                caption: item.caption,
+                hashtags:
+                  item.hashtags || '#mabullefleurie #fleurssechees #ardeche #drome #faitmain',
+                algoTip: 'Changez les 2 premiers mots d’accroche pour toucher de nouveaux abonnés.',
+                createdAt: new Date().toISOString(),
+              };
+              state.plannedPosts = [reused, ...state.plannedPosts].sort((a, b) =>
+                a.date.localeCompare(b.date)
+              );
+              state.selectedTodayId = reused.id;
+              StorageService.savePlannedPosts(state.plannedPosts);
+              closeModal();
+              setTab('today');
+            });
+          });
+        }
+
+        function openIOSInstallModal() {
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="modal-bg">
+              <div class="modal-card stack-md">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <h3 style="font-size:1.15rem;">Installer sur iPhone</h3>
+                  <button type="button" id="close-modal-btn" class="icon-btn" style="margin:-8px -8px 0 0;" aria-label="Fermer">✕</button>
+                </div>
+                <ol style="margin:0; padding-left:18px; font-size:0.875rem; line-height:1.6; color:var(--text-charcoal);" class="stack-sm">
+                  <li>Touchez le bouton <strong>Partager</strong> dans la barre Safari (carré avec flèche vers le haut).</li>
+                  <li>Faites défiler et touchez <strong>Sur l’écran d’accueil</strong>.</li>
+                  <li>Confirmez avec <strong>Ajouter</strong> pour utiliser Ma Bulle Fleurie comme une app native.</li>
+                </ol>
+                <button type="button" id="ios-guide-ok" class="btn btn-primary btn-block">Compris</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+          document.getElementById('ios-guide-ok').addEventListener('click', closeModal);
+          document.getElementById('modal-bg').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-bg') closeModal();
+          });
+        }
+
+        function openSettingsModal() {
+          let provider = state.aiSettings.provider;
+          let showKey = false;
+
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="modal-bg">
+              <div class="modal-sheet">
+                <div class="modal-head">
+                  <div>
+                    <h2 style="font-size:1.15rem;">Réglages &amp; Sauvegarde</h2>
+                    <p style="font-size:0.74rem; color:var(--text-muted);">Configuration isolée de l’application</p>
+                  </div>
+                  <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Fermer">✕</button>
+                </div>
+
+                <div class="modal-body">
+                  <!-- Moteur IA -->
+                  <section class="card stack-md" style="padding:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <h3 style="font-size:1rem;">Moteur IA du Coach</h3>
+                      ${
+                        state.aiSettings.lastActiveGeminiModel && provider === 'gemini'
+                          ? `<span id="active-model-badge" style="font-size:0.74rem; color:var(--primary-sage); font-weight:600;">Actif : ${escapeHTML(state.aiSettings.lastActiveGeminiModel)}</span>`
+                          : '<span id="active-model-badge"></span>'
+                      }
+                    </div>
+
+                    <div class="choice-grid-2">
+                      <button type="button" class="choice-btn ${provider === 'gemini' ? 'is-selected-solid' : ''}" data-provider="gemini">
+                        Google Gemini (Prioritaire)
+                      </button>
+                      <button type="button" class="choice-btn ${provider === 'openai' ? 'is-selected-solid' : ''}" data-provider="openai">
+                        OpenAI ChatGPT
+                      </button>
+                    </div>
+
+                    <div id="gemini-key-block" class="${provider === 'gemini' ? '' : 'hidden'} stack-sm">
+                      <label for="set-gemini-key" class="field-label">Clé API Google Gemini (priorise Gemini Hydrogen si dispo)</label>
+                      <div class="password-wrap">
+                        <input id="set-gemini-key" type="password" class="input-control" value="${escapeHTML(state.aiSettings.geminiApiKey)}" placeholder="Collez votre clé AIza..." />
+                        <button type="button" id="toggle-key-vis" class="password-toggle" aria-label="Afficher la clé">👁</button>
+                      </div>
+                      <p style="font-size:0.74rem; line-height:1.5; color:var(--text-muted);">
+                        <strong>Accès Google AI Plus :</strong> 1. Connectez-vous sur <span style="text-decoration:underline;">aistudio.google.com</span> avec votre compte Google (et associez votre offre si proposée dans Billing). 2. Cliquez sur <em>Get API key</em> et collez-la ici. Sans clé, les 28 trames atelier restent disponibles.
+                      </p>
+                    </div>
+
+                    <div id="openai-key-block" class="${provider === 'openai' ? '' : 'hidden'} stack-sm">
+                      <label for="set-openai-key" class="field-label">Clé API OpenAI (gpt-4o-mini)</label>
+                      <div class="password-wrap">
+                        <input id="set-openai-key" type="password" class="input-control" value="${escapeHTML(state.aiSettings.openaiApiKey)}" placeholder="Collez votre clé sk-..." />
+                        <button type="button" id="toggle-key-vis-oa" class="password-toggle" aria-label="Afficher la clé">👁</button>
+                      </div>
+                    </div>
+
+                    <div class="btn-row">
+                      <button type="button" id="test-ai-btn" class="btn btn-sm btn-soft">Tester la connexion</button>
+                      <button type="button" id="save-settings-btn" class="btn btn-sm btn-primary">Enregistrer</button>
+                    </div>
+                    <div id="ai-test-feedback" class="hidden"></div>
+                  </section>
+
+                  <!-- Socle ADN -->
+                  <section class="card stack-sm" style="padding:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <h3 style="font-size:1rem;">ADN &amp; Diagnostic de la page</h3>
+                      <button type="button" id="reset-dna-btn" style="font-size:0.74rem; color:var(--primary-sage); text-decoration:underline; min-height:36px;">Défaut</button>
+                    </div>
+                    <textarea id="set-dna-text" rows="5" class="textarea-control" style="font-size:0.78rem;">${escapeHTML(state.brandDNA)}</textarea>
+                    <div>
+                      <button type="button" id="save-dna-btn" class="btn btn-sm btn-soft">Mettre à jour l’ADN</button>
+                    </div>
+                  </section>
+
+                  <!-- Passerelle OneDrive -->
+                  <section class="card stack-sm" style="padding:16px;">
+                    <h3 style="font-size:1rem;">Passerelle OneDrive / Fichiers</h3>
+                    <p style="font-size:0.75rem; line-height:1.5; color:var(--text-muted);">
+                      Sauvegardez ou fusionnez votre fichier mabullefleurie-planning.json sans écraser votre historique publié.
+                    </p>
+                    <input type="file" id="onedrive-file-input" accept=".json,application/json" class="hidden" />
+                    <button type="button" id="onedrive-load-btn" class="btn btn-soft btn-block">
+                      Charger un planning (OneDrive / Fichiers)
+                    </button>
+                    <button type="button" id="onedrive-save-btn" class="btn btn-primary btn-block">
+                      Envoyer vers OneDrive (Sauvegarder)
+                    </button>
+                    <div id="onedrive-feedback" class="hidden"></div>
+                  </section>
+
+                  <!-- Installation PWA -->
+                  ${
+                    !state.isInstalled
+                      ? `
+                    <section class="card stack-sm" style="padding:16px;">
+                      <h3 style="font-size:1rem;">Application sur téléphone</h3>
+                      <p style="font-size:0.75rem; line-height:1.5; color:var(--text-muted);">
+                        Installez Ma Bulle Fleurie sur votre écran d’accueil pour l’utiliser en plein écran et hors-ligne.
+                      </p>
+                      <button type="button" id="settings-pwa-install-btn" class="btn ${state.deferredPrompt ? 'btn-primary' : 'btn-soft'} btn-block">
+                        ${state.deferredPrompt ? 'Installer l’application' : 'Guide d’installation iPhone / Android'}
+                      </button>
+                    </section>
+                  `
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+          document.getElementById('modal-bg').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-bg') closeModal();
+          });
+
+          const readCurrentSettings = () => ({
+            provider,
+            geminiApiKey: document.getElementById('set-gemini-key').value,
+            openaiApiKey: document.getElementById('set-openai-key').value,
+            lastActiveGeminiModel: state.aiSettings.lastActiveGeminiModel,
+          });
+
+          const persistSettings = () => {
+            state.aiSettings = readCurrentSettings();
+            StorageService.saveAISettings(state.aiSettings);
+            const dnaVal = document.getElementById('set-dna-text').value.trim();
+            state.brandDNA = dnaVal || DEFAULT_BRAND_DNA;
+            StorageService.saveBrandDNA(state.brandDNA);
+          };
+
+          document.querySelectorAll('[data-provider]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              provider = btn.getAttribute('data-provider');
+              document
+                .querySelectorAll('[data-provider]')
+                .forEach((b) => b.classList.toggle('is-selected-solid', b === btn));
+              document
+                .getElementById('gemini-key-block')
+                .classList.toggle('hidden', provider !== 'gemini');
+              document
+                .getElementById('openai-key-block')
+                .classList.toggle('hidden', provider !== 'openai');
+              document.getElementById('ai-test-feedback').classList.add('hidden');
+            });
+          });
+
+          const toggleVisibility = () => {
+            showKey = !showKey;
+            const gIn = document.getElementById('set-gemini-key');
+            const oIn = document.getElementById('set-openai-key');
+            if (gIn) gIn.type = showKey ? 'text' : 'password';
+            if (oIn) oIn.type = showKey ? 'text' : 'password';
+          };
+          document.getElementById('toggle-key-vis')?.addEventListener('click', toggleVisibility);
+          document.getElementById('toggle-key-vis-oa')?.addEventListener('click', toggleVisibility);
+
+          document.getElementById('save-settings-btn').addEventListener('click', () => {
+            persistSettings();
+            const btn = document.getElementById('save-settings-btn');
+            btn.textContent = '✓ Enregistré !';
+            setTimeout(() => {
+              if (document.body.contains(btn)) btn.textContent = 'Enregistrer';
+            }, 1600);
+          });
+
+          document.getElementById('save-dna-btn').addEventListener('click', () => {
+            persistSettings();
+            const btn = document.getElementById('save-dna-btn');
+            btn.textContent = '✓ ADN mis à jour';
+            setTimeout(() => {
+              if (document.body.contains(btn)) btn.textContent = 'Mettre à jour l’ADN';
+            }, 1600);
+          });
+
+          document.getElementById('reset-dna-btn').addEventListener('click', () => {
+            document.getElementById('set-dna-text').value = DEFAULT_BRAND_DNA;
+          });
+
+          document.getElementById('test-ai-btn').addEventListener('click', async () => {
+            persistSettings();
+            const btn = document.getElementById('test-ai-btn');
+            const fb = document.getElementById('ai-test-feedback');
+            btn.disabled = true;
+            btn.textContent = 'Test en cours…';
+            fb.classList.add('hidden');
+
+            const res = await AIService.testConnection(state.aiSettings);
+            if (res.ok && res.activeModel && provider === 'gemini') {
+              state.aiSettings.lastActiveGeminiModel = res.activeModel;
+              StorageService.saveAISettings(state.aiSettings);
+              const badge = document.getElementById('active-model-badge');
+              if (badge) {
+                badge.textContent = `Actif : ${res.activeModel}`;
+                badge.style.cssText = 'font-size:0.74rem; color:var(--primary-sage); font-weight:600;';
+              }
+            }
+            fb.className = `feedback-box ${res.ok ? 'feedback-ok' : 'feedback-warn'}`;
+            fb.textContent = res.message;
+            btn.disabled = false;
+            btn.textContent = 'Tester la connexion';
+          });
+
+          const fileInput = document.getElementById('onedrive-file-input');
+          document.getElementById('onedrive-load-btn').addEventListener('click', () => {
+            fileInput.click();
+          });
+
+          fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const fb = document.getElementById('onedrive-feedback');
+            try {
+              const text = await file.text();
+              const res = StorageService.mergeImportedPlanning(text);
+              state.plannedPosts = StorageService.loadPlannedPosts();
+              state.markets = StorageService.loadMarkets();
+              state.publishedHistory = StorageService.loadPublishedHistory();
+              state.brandDNA = StorageService.loadBrandDNA();
+              document.getElementById('set-dna-text').value = state.brandDNA;
+              fb.className = 'feedback-box feedback-ok';
+              fb.textContent = `Fusion réussie : ${res.addedPosts} post(s) et ${res.addedMarkets} marché(s) ajoutés (historique existant préservé).`;
+              render();
+            } catch {
+              fb.className = 'feedback-box feedback-warn';
+              fb.textContent = 'Ce fichier n’est pas une sauvegarde Ma Bulle Fleurie valide.';
+            } finally {
+              e.target.value = '';
+            }
+          });
+
+          document.getElementById('onedrive-save-btn').addEventListener('click', async () => {
+            const fb = document.getElementById('onedrive-feedback');
+            try {
+              const mode = await StorageService.exportPlanningToOneDrive();
+              fb.className = 'feedback-box feedback-ok';
+              fb.textContent =
+                mode === 'shared'
+                  ? 'Fichier mabullefleurie-planning.json prêt à enregistrer dans OneDrive / Fichiers.'
+                  : 'Fichier mabullefleurie-planning.json téléchargé.';
+            } catch (err) {
+              if (!err || err.name !== 'AbortError') {
+                fb.className = 'feedback-box feedback-warn';
+                fb.textContent = 'Impossible de partager le fichier pour le moment.';
+              }
+            }
+          });
+
+          document
+            .getElementById('settings-pwa-install-btn')
+            ?.addEventListener('click', async () => {
+              if (state.deferredPrompt) {
+                await state.deferredPrompt.prompt();
+                const { outcome } = await state.deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                  state.isInstalled = true;
+                  state.deferredPrompt = null;
+                  updateHeaderPWAButton();
+                  closeModal();
+                }
+              } else {
+                openIOSInstallModal();
+              }
+            });
+        }
+
+        /* ==========================================================================
+         * 13. INITIALISATION PWA, NAVIGATION & CYCLE DE RENDU
+         * ========================================================================== */
+        function updateHeaderPWAButton() {
+          const btn = document.getElementById('header-pwa-btn');
+          if (!btn) return;
+          if (state.isInstalled) {
+            btn.classList.add('hidden');
+            return;
+          }
+          if (state.deferredPrompt) {
+            btn.textContent = 'Installer l’app';
+            btn.classList.remove('hidden');
+          } else if (state.isIOS) {
+            btn.textContent = 'Ajouter à l’iPhone';
+            btn.classList.remove('hidden');
+          } else {
+            btn.classList.add('hidden');
+          }
+        }
+
+        function updateOfflineBanner() {
+          const banner = document.getElementById('offline-banner');
+          if (!banner) return;
+          banner.classList.toggle('hidden', navigator.onLine !== false);
+        }
+
+        function render() {
+          updateNavActiveState();
+          if (state.activeTab === 'coach') renderCoachView();
+          else if (state.activeTab === 'today') renderTodayView();
+          else if (state.activeTab === 'markets') renderMarketsView();
+        }
+
+        // Navigation onglets
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => setTab(btn.getAttribute('data-nav')));
+        });
+
+        document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+
+        document.getElementById('header-pwa-btn').addEventListener('click', async () => {
+          if (state.deferredPrompt) {
+            await state.deferredPrompt.prompt();
+            const { outcome } = await state.deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              state.isInstalled = true;
+              state.deferredPrompt = null;
+              updateHeaderPWAButton();
+            }
+          } else {
+            openIOSInstallModal();
+          }
+        });
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredPrompt = e;
+          updateHeaderPWAButton();
+        });
+
+        window.addEventListener('appinstalled', () => {
+          state.isInstalled = true;
+          state.deferredPrompt = null;
+          updateHeaderPWAButton();
+        });
+
+        window.addEventListener('online', updateOfflineBanner);
+        window.addEventListener('offline', updateOfflineBanner);
+
+        // Enregistrement Service Worker uniquement si servi en HTTP/HTTPS
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+          });
+        }
+
+        updateOfflineBanner();
+        updateHeaderPWAButton();
+        render();
+      })();
+    </script>
   </body>
 </html>
